@@ -15,6 +15,15 @@
 
   if (window.__AECKIT_EXPORTING__) return;
 
+  // Hide local export HUD when hosted publicly (e.g. GitHub Pages) or embedded in index.html preview
+  const isLocalHost =
+    window.location.protocol === 'file:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '[::1]';
+  const isEmbedded = window.self !== window.top;
+  if (!isLocalHost || isEmbedded) return;
+
   const STORAGE_KEY = 'aeckit-export-settings-v1';
 
   const PRESETS = {

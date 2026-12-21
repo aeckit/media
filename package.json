@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Minimalist architectural visual decks and automated GIF/MP4 exporter for aeckit.",
   "scripts": {
+    "build:index": "node scripts/build-index.mjs",
     "serve": "node scripts/serve.mjs",
     "export": "node scripts/export-media.mjs"
   },

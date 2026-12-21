@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aeckit Media — Asset Browser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/theme.css" />
+  <style>
+    /* Swiss Navigation-Tree Browser Shell (inherits tokens from shared/theme.css) */
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      user-select: text;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left Navigation Tree Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      background-color: var(--bg);
+      border-right: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .sidebar-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .asset-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 2px 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    /* Search + Aspect Filter Bar */
+    .sidebar-controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+      background-color: var(--bg);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg);
+    }
+
+    .aspect-filters {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border);
+    }
+
+    .aspect-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 5px 2px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .aspect-btn:last-child {
+      border-right: none;
+    }
+
+    .aspect-btn:hover {
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .aspect-btn.is-active {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Scrollable Folder Tree */
+    .tree-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 0 24px;
+    }
+
+    .tree-group {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tree-group:last-child {
+      border-bottom: none;
+    }
+
+    .tree-folder-btn {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .tree-folder-btn:hover {
+      background-color: var(--surface);
+    }
+
+    .tree-folder-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tree-chevron {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      width: 10px;
+      flex-shrink: 0;
+    }
+
+    .tree-folder-name {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-folder-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .tree-items {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 6px;
+    }
+
+    .tree-group.is-collapsed .tree-items {
+      display: none;
+    }
+
+    .tree-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 9px 16px 9px 28px;
+      text-decoration: none;
+      color: var(--ink);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tree-item::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: var(--border);
+    }
+
+    .tree-item:hover {
+      background-color: var(--surface);
+    }
+
+    .tree-item.is-selected {
+      background-color: var(--surface);
+      border-left-color: var(--accent);
+    }
+
+    .tree-item.is-selected::before {
+      background-color: var(--accent);
+    }
+
+    .tree-item-title {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .tree-item.is-selected .tree-item-title {
+      color: var(--accent);
+    }
+
+    .tree-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .tree-item-file {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-badge {
+      flex-shrink: 0;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .tree-item.is-selected .tree-badge {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tree-empty {
+      padding: 20px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sidebar-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-foot a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .sidebar-foot a:hover {
+      color: var(--accent);
+    }
+
+    /* Main Preview Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--viewport-bg);
+    }
+
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .viewer-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      appearance: none;
+      background-color: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .crumb {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crumb-dir {
+      color: var(--muted);
+    }
+
+    .viewer-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 2px 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .viewer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bar-btn {
+      appearance: none;
+      background-color: var(--bg);
+      border: 1px solid var(--border-strong);
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bar-btn:hover {
+      border-color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .bar-btn--accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .bar-btn--accent:hover {
+      background-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background-color: var(--viewport-bg);
+    }
+
+    .frame-wrap.is-page {
+      background-color: var(--bg);
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Responsive Drawer on Mobile */
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(18, 18, 17, 0.55);
+      z-index: 15;
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(86vw, 320px);
+        transform: translateX(-102%);
+        transition: transform 280ms var(--ease);
+      }
+
+      body.drawer-open .sidebar {
+        transform: translateX(0);
+      }
+
+      body.drawer-open .mobile-backdrop {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .viewer-tag {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Tree -->
+    <aside class="sidebar" id="sidebar" aria-label="Asset Navigation Tree">
+      <div class="sidebar-head">
+        <div class="brand-row">
+          <span class="brand-tag">AECKIT // MEDIA</span>
+          <span class="asset-count" id="asset-count">0 ASSETS</span>
+        </div>
+        <h1 class="brand-title">Visual Asset Tree</h1>
+      </div>
+
+      <div class="sidebar-controls">
+        <input
+          type="search"
+          class="search-input"
+          id="search-input"
+          placeholder="Filter path, title, date..."
+          aria-label="Filter media assets"
+        />
+        <div class="aspect-filters" id="aspect-filters" role="group" aria-label="Filter by aspect ratio">
+          <button type="button" class="aspect-btn is-active" data-aspect="all">All</button>
+          <button type="button" class="aspect-btn" data-aspect="9:16">9:16</button>
+          <button type="button" class="aspect-btn" data-aspect="16:9">16:9</button>
+          <button type="button" class="aspect-btn" data-aspect="4:5">4:5</button>
+          <button type="button" class="aspect-btn" data-aspect="page">Page</button>
+        </div>
+      </div>
+
+      <nav class="tree-scroll" id="tree-root" aria-label="HTML assets by folder">
+        <div class="tree-empty">Loading manifest.json…</div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span id="manifest-date">STATIC PAGES</span>
+        <a href="https://github.com/aeckit/media" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" id="mobile-backdrop" aria-hidden="true"></div>
+
+    <!-- Right Live Asset Preview -->
+    <main class="workspace">
+      <header class="viewer-bar">
+        <div class="viewer-bar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle asset tree">Tree</button>
+          <div class="crumb" id="viewer-crumb">Select an asset</div>
+          <span class="viewer-tag" id="viewer-tag">—</span>
+        </div>
+        <div class="viewer-actions">
+          <button type="button" class="bar-btn" id="btn-reload" title="Reload / replay preview">Reload</button>
+          <button type="button" class="bar-btn" id="btn-copy" title="Copy direct URL to this asset">Copy Link</button>
+          <a class="bar-btn bar-btn--accent" id="btn-open" href="#" target="_blank" rel="noopener">Open ↗</a>
+        </div>
+      </header>
+
+      <div class="frame-wrap" id="frame-wrap">
+        <iframe class="preview-frame" id="preview-frame" title="Live HTML Asset Preview"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const treeRoot = document.getElementById('tree-root');
+      const assetCountEl = document.getElementById('asset-count');
+      const manifestDateEl = document.getElementById('manifest-date');
+      const searchInput = document.getElementById('search-input');
+      const aspectBtns = Array.from(document.querySelectorAll('.aspect-btn'));
+      const viewerCrumb = document.getElementById('viewer-crumb');
+      const viewerTag = document.getElementById('viewer-tag');
+      const frameWrap = document.getElementById('frame-wrap');
+      const previewFrame = document.getElementById('preview-frame');
+      const btnReload = document.getElementById('btn-reload');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnOpen = document.getElementById('btn-open');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileBackdrop = document.getElementById('mobile-backdrop');
+
+      let manifest = null;
+      let allItems = [];
+      let activePath = null;
+      let activeAspect = 'all';
+      let query = '';
+      const collapsedFolders = new Set();
+
+      function resolveAssetUrl(relPath) {
+        return new URL(`./${relPath}`, window.location.href).href;
+      }
+
+      function parseHashPath() {
+        const raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''));
+        return raw || null;
+      }
+
+      function setDrawerOpen(open) {
+        document.body.classList.toggle('drawer-open', Boolean(open));
+      }
+
+      function selectItem(item, options = {}) {
+        if (!item) return;
+        activePath = item.path;
+
+        // Sync hash without cluttering history unless user clicked
+        const targetHash = `#${item.path}`;
+        if (window.location.hash !== targetHash) {
+          if (options.push) {
+            history.pushState(null, '', targetHash);
+          } else {
+            history.replaceState(null, '', targetHash);
+          }
+        }
+
+        // Update breadcrumb & actions
+        const parts = item.path.split('/');
+        const file = parts.pop();
+        const dir = parts.length ? `${parts.join('/')} / ` : '';
+        viewerCrumb.innerHTML = `<span class="crumb-dir">${dir}</span>${file}`;
+        viewerTag.textContent = `${item.aspect} · ${item.kind}`;
+        btnOpen.href = `./${item.path}`;
+        frameWrap.classList.toggle('is-page', item.aspect === 'page');
+
+        // Load iframe
+        previewFrame.src = `./${item.path}`;
+
+        // Update active highlight in tree
+        treeRoot.querySelectorAll('.tree-item').forEach((el) => {
+          el.classList.toggle('is-selected', el.dataset.path === activePath);
+        });
+
+        setDrawerOpen(false);
+      }
+
+      function renderTree() {
+        if (!manifest) return;
+
+        const q = query.trim().toLowerCase();
+        treeRoot.innerHTML = '';
+        let visibleCount = 0;
+
+        manifest.groups.forEach((group) => {
+          const filtered = group.items.filter((item) => {
+            if (activeAspect !== 'all' && item.aspect !== activeAspect) return false;
+            if (!q) return true;
+            const hay = `${item.title} ${item.path} ${item.date || ''} ${item.aspect} ${item.kind}`.toLowerCase();
+            return hay.includes(q);
+          });
+
+          if (filtered.length === 0) return;
+          visibleCount += filtered.length;
+
+          const groupEl = document.createElement('div');
+          groupEl.className = 'tree-group';
+          const isCollapsed = !q && collapsedFolders.has(group.name);
+          if (isCollapsed) groupEl.classList.add('is-collapsed');
+
+          const folderBtn = document.createElement('button');
+          folderBtn.type = 'button';
+          folderBtn.className = 'tree-folder-btn';
+          folderBtn.setAttribute('aria-expanded', String(!isCollapsed));
+          folderBtn.innerHTML = `
+            <span class="tree-folder-left">
+              <span class="tree-chevron">${isCollapsed ? '▸' : '▾'}</span>
+              <span class="tree-folder-name">${group.name}/</span>
+            </span>
+            <span class="tree-folder-count">${filtered.length}</span>
+          `;
+
+          folderBtn.addEventListener('click', () => {
+            if (collapsedFolders.has(group.name)) {
+              collapsedFolders.delete(group.name);
+            } else {
+              collapsedFolders.add(group.name);
+            }
+            renderTree();
+          });
+
+          const listEl = document.createElement('div');
+          listEl.className = 'tree-items';
+
+          filtered.forEach((item) => {
+            const link = document.createElement('a');
+            link.className = 'tree-item';
+            link.href = `#${item.path}`;
+            link.dataset.path = item.path;
+            if (item.path === activePath) link.classList.add('is-selected');
+
+            const metaLeft = item.date ? `${item.date} · ${item.fileName}` : item.fileName;
+            link.innerHTML = `
+              <span class="tree-item-title">${item.title}</span>
+              <span class="tree-item-meta">
+                <span class="tree-item-file">${metaLeft}</span>
+                <span class="tree-badge">${item.aspect}</span>
+              </span>
+            `;
+
+            link.addEventListener('click', (e) => {
+              e.preventDefault();
+              selectItem(item, { push: true });
+            });
+
+            listEl.appendChild(link);
+          });
+
+          groupEl.appendChild(folderBtn);
+          groupEl.appendChild(listEl);
+          treeRoot.appendChild(groupEl);
+        });
+
+        if (visibleCount === 0) {
+          treeRoot.innerHTML = '<div class="tree-empty">No matching HTML assets found.</div>';
+        }
+      }
+
+      searchInput.addEventListener('input', () => {
+        query = searchInput.value;
+        renderTree();
+      });
+
+      aspectBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeAspect = btn.dataset.aspect || 'all';
+          aspectBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          renderTree();
+        });
+      });
+
+      btnReload.addEventListener('click', () => {
+        if (!activePath) return;
+        previewFrame.src = `./${activePath}`;
+      });
+
+      btnCopy.addEventListener('click', async () => {
+        if (!activePath) return;
+        const url = resolveAssetUrl(activePath);
+        try {
+          await navigator.clipboard.writeText(url);
+          btnCopy.textContent = 'Copied ✓';
+          setTimeout(() => {
+            btnCopy.textContent = 'Copy Link';
+          }, 1800);
+        } catch {
+          window.prompt('Direct asset URL:', url);
+        }
+      });
+
+      mobileMenuBtn.addEventListener('click', () => {
+        setDrawerOpen(!document.body.classList.contains('drawer-open'));
+      });
+      mobileBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+      window.addEventListener('hashchange', () => {
+        const hashPath = parseHashPath();
+        if (!hashPath || hashPath === activePath) return;
+        const match = allItems.find((i) => i.path === hashPath);
+        if (match) selectItem(match, { push: false });
+      });
+
+      async function boot() {
+        try {
+          const res = await fetch('./manifest.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          manifest = await res.json();
+          allItems = manifest.groups.flatMap((g) => g.items);
+
+          assetCountEl.textContent = `${manifest.totalAssets} ASSETS`;
+          if (manifest.generatedAt) {
+            manifestDateEl.textContent = `INDEXED ${manifest.generatedAt.slice(0, 10)}`;
+          }
+
+          renderTree();
+
+          const hashPath = parseHashPath();
+          const initial =
+            (hashPath && allItems.find((i) => i.path === hashPath)) ||
+            allItems[0];
+          if (initial) {
+            selectItem(initial, { push: false });
+          }
+        } catch (err) {
+          treeRoot.innerHTML = `
+            <div class="tree-empty">
+              Could not load <code>manifest.json</code> (${err.message}).<br /><br />
+              Run <code>npm run build:index</code> or <code>npm run serve</code> in the media directory.
+            </div>
+          `;
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

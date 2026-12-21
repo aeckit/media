@@ -45,8 +45,15 @@ media/
 | `H` | Hide/show outside-canvas controls for recording |
 | `G` | Toggle dashed safe-zone authoring guide (`shared/deck.js`) |
 
+## GitHub Pages Site
+
+This repository publishes automatically to **`https://aeckit.github.io/media/`** via [.github/workflows/pages.yml](.github/workflows/pages.yml).
+
+- Every push to `main` runs `node scripts/build-index.mjs` to index all HTML decks, animations, and catalogs into `manifest.json` for the root [index.html](index.html) navigation-tree browser.
+- To enable once on GitHub: **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
 ## Creating a New Deck
 
-1. Copy a starter file from `templates/` into `shorts/` (or a new format folder).
-2. Preview locally by opening the HTML file directly or running `python3 -m http.server 8000` in this directory.
-3. For a single standalone deliverable, inline `shared/theme.css` and `shared/deck.js` into the HTML file.
+1. Copy a starter file from `templates/` into `shorts/` (or any new format folder).
+2. Preview locally with `npm run serve` (auto-rebuilds `manifest.json` and enables the in-page `GIF` / `MP4` export buttons at `http://localhost:8000/`).
+3. Push to `main` — your new asset automatically appears in the GitHub Pages navigation tree.

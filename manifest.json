@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-21T18:46:31.055Z",
+  "totalAssets": 6,
+  "groups": [
+    {
+      "name": "shorts",
+      "label": "SHORTS",
+      "count": 2,
+      "items": [
+        {
+          "path": "shorts/20261219-process.html",
+          "folder": "shorts",
+          "fileName": "20261219-process.html",
+          "title": "AEC Agent Process DAG — aeckit",
+          "date": "2026-12-19",
+          "aspect": "9:16",
+          "kind": "animation"
+        },
+        {
+          "path": "shorts/workflow-shorts.html",
+          "folder": "shorts",
+          "fileName": "workflow-shorts.html",
+          "title": "The Deterministic AEC Workflow — aeckit-cli",
+          "date": null,
+          "aspect": "9:16",
+          "kind": "deck"
+        }
+      ]
+    },
+    {
+      "name": "templates",
+      "label": "TEMPLATES",
+      "count": 3,
+      "items": [
+        {
+          "path": "templates/carousel-4x5.html",
+          "folder": "templates",
+          "fileName": "carousel-4x5.html",
+          "title": "aeckit Carousel Template (4:5)",
+          "date": null,
+          "aspect": "4:5",
+          "kind": "deck"
+        },
+        {
+          "path": "templates/landscape-16x9.html",
+          "folder": "templates",
+          "fileName": "landscape-16x9.html",
+          "title": "aeckit Landscape Template (16:9)",
+          "date": null,
+          "aspect": "16:9",
+          "kind": "deck"
+        },
+        {
+          "path": "templates/shorts-9x16.html",
+          "folder": "templates",
+          "fileName": "shorts-9x16.html",
+          "title": "aeckit Shorts Template (9:16)",
+          "date": null,
+          "aspect": "9:16",
+          "kind": "deck"
+        }
+      ]
+    },
+    {
+      "name": "shared",
+      "label": "SHARED",
+      "count": 1,
+      "items": [
+        {
+          "path": "shared/gallery.html",
+          "folder": "shared",
+          "fileName": "gallery.html",
+          "title": "aeckit Media — Live Asset Gallery",
+          "date": null,
+          "aspect": "page",
+          "kind": "catalog"
+        }
+      ]
+    }
+  ]
+}

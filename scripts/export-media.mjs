@@ -45,7 +45,7 @@ export function createStaticHandler(rootDir = MEDIA_ROOT) {
   return async (req, res) => {
     const urlObj = new URL(req.url || '/', 'http://127.0.0.1');
     const relPath = decodeURIComponent(urlObj.pathname).replace(/^\/+/, '');
-    const fullPath = path.resolve(rootDir, relPath || 'shared/gallery.html');
+    const fullPath = path.resolve(rootDir, relPath || 'index.html');
 
     if (!fullPath.startsWith(rootDir)) {
       res.writeHead(403);

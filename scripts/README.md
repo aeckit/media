@@ -5,7 +5,7 @@
 Install dependencies once (`playwright-core` + `ffmpeg-static`, reuses installed Google Chrome):
 
 ```bash
-cd /Users/nguyen/aec-projects/aeckit-org/media
+cd media
 npm install
 npm run serve
 ```

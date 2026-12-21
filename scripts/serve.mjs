@@ -12,6 +12,7 @@
 
 import http from 'node:http';
 import { createStaticHandler, exportMedia, MEDIA_ROOT } from './export-media.mjs';
+import { buildManifest } from './build-index.mjs';
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = '127.0.0.1';
@@ -92,9 +93,17 @@ const server = http.createServer(async (req, res) => {
   await staticHandler(req, res);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`\naeckit Media Studio running at http://localhost:${PORT}`);
-  console.log(`  - Process Short:  http://localhost:${PORT}/shorts/20261219-process.html`);
-  console.log(`  - Asset Gallery:  http://localhost:${PORT}/shared/gallery.html`);
-  console.log(`  - Export buttons in the top-left HUD are live (GIF & MP4 -> exports/).\n`);
-});
+buildManifest()
+  .then((m) => {
+    server.listen(PORT, HOST, () => {
+      console.log(`\naeckit Media Studio running at http://localhost:${PORT} (${m.totalAssets} HTML assets indexed)`);
+      console.log(`  - Navigation Tree: http://localhost:${PORT}/`);
+      console.log(`  - Process Short:   http://localhost:${PORT}/shorts/20261219-process.html`);
+      console.log(`  - Asset Gallery:   http://localhost:${PORT}/shared/gallery.html`);
+      console.log(`  - Export buttons in the top-left HUD are live (GIF & MP4 -> exports/).\n`);
+    });
+  })
+  .catch((err) => {
+    console.error(`Failed to build asset manifest: ${err.message}`);
+    process.exit(1);
+  });
