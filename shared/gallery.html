@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aeckit Media — Live Asset Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./theme.css" />
+  <style>
+    /* Gallery Page Overrides (inherits tokens, typography, & animations from theme.css) */
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--bg);
+      color: var(--ink);
+      user-select: text;
+    }
+
+    /* Sticky Swiss Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .filter-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .filter-btn:last-child {
+      border-right: none;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .filter-btn.is-selected {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .action-btn {
+      appearance: none;
+      background-color: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 7px 13px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .action-btn--accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn--accent:hover,
+    .action-btn--accent.is-on {
+      background-color: var(--accent);
+      color: var(--bg);
+    }
+
+    /* Main Container */
+    .catalog {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .catalog-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .catalog-section.is-hidden {
+      display: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .section-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .section-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Shared Card Chrome */
+    .asset-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .asset-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .asset-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .asset-id {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .asset-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      appearance: none;
+      background-color: var(--bg);
+      border: 1px solid var(--border-strong);
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--ink);
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .mini-btn--copied {
+      border-color: var(--accent);
+      background-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .asset-card-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Section 1: Tokens Grid */
+    .tokens-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.8fr;
+      gap: 20px;
+    }
+
+    .swatch-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+
+    .swatch-chip {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .swatch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .swatch-var {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .type-specimen {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .type-specimen .slide {
+      height: auto;
+      overflow: visible;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .spec-display {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .spec-body {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .spec-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .safezone-demo-wrap {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .safezone-mini {
+      position: relative;
+      width: 112px;
+      aspect-ratio: 9 / 16;
+      background-color: var(--surface);
+      border: 1px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .safezone-mini-box {
+      position: absolute;
+      top: 10%;
+      bottom: 18%;
+      left: 6%;
+      right: 12%;
+      background-color: var(--bg);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    .safezone-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .safezone-specs strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Section 2: Live 9:16 Slide Archetypes */
+    .archetypes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .mini-stage-well {
+      background-color: var(--viewport-bg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-stage {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      border: 1px solid #2A2A28;
+    }
+
+    /* Section 3: Schematics Grid */
+    .schematics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .schematic-stage {
+      padding: 18px;
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+    }
+
+    .schematic-stage .diagram-frame {
+      height: 254px;
+      padding: 14px;
+    }
+
+    /* Section 4: Micro Engineering Glyphs */
+    .glyphs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .glyph-stage {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 152px;
+      background-color: var(--bg);
+    }
+
+    .glyph-stage .diagram-frame {
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .archetypes-grid { grid-template-columns: repeat(2, 1fr); }
+      .schematics-grid { grid-template-columns: repeat(2, 1fr); }
+      .glyphs-grid { grid-template-columns: repeat(3, 1fr); }
+      .tokens-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .archetypes-grid,
+      .schematics-grid { grid-template-columns: 1fr; }
+      .glyphs-grid { grid-template-columns: repeat(2, 1fr); }
+      .topbar-inner, .catalog { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-tag">AECKIT // MEDIA</span>
+        <span class="brand-title">Live Asset Gallery</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-group" role="tablist" aria-label="Filter asset category">
+          <button type="button" class="filter-btn is-selected" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="tokens">Tokens</button>
+          <button type="button" class="filter-btn" data-filter="archetypes">Archetypes</button>
+          <button type="button" class="filter-btn" data-filter="schematics">Schematics</button>
+          <button type="button" class="filter-btn" data-filter="glyphs">Glyphs</button>
+        </div>
+
+        <button type="button" class="action-btn action-btn--accent" id="btn-guides" title="Toggle Safe-Zone Outlines (G)">Guides (G)</button>
+        <button type="button" class="action-btn" id="btn-replay-all" title="Replay All Animations (R)">Replay All (R)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="catalog">
+
+    <!-- =================================================================
+         01 // DESIGN TOKENS, TYPOGRAPHY & SAFE ZONE
+         ================================================================= -->
+    <section class="catalog-section" data-category="tokens">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-index">01 //</span>
+          <h2 class="section-title">Design Tokens &amp; Safe Zone</h2>
+        </div>
+        <span class="section-note">shared/theme.css · Zero gradients, shadows, radius, or opacity fades</span>
+      </div>
+
+      <div class="tokens-grid">
+        <!-- Palette Swatches -->
+        <article class="asset-card">
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">TOKEN // PALETTE</span>
+              <span class="asset-name">Swiss Drafting Colors</span>
+            </div>
+          </div>
+          <div class="swatch-list">
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#F8F8F6;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#F8F8F6</span><span class="swatch-var">--bg (Canvas)</span></div>
+            </div>
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#F2F2EE;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#F2F2EE</span><span class="swatch-var">--surface (Code)</span></div>
+            </div>
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#1A1A1A;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#1A1A1A</span><span class="swatch-var">--ink (Primary)</span></div>
+            </div>
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#6B7280;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#6B7280</span><span class="swatch-var">--muted (Body)</span></div>
+            </div>
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#0F766E;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#0F766E</span><span class="swatch-var">--accent (Teal)</span></div>
+            </div>
+            <div class="swatch">
+              <span class="swatch-chip" style="background:#E5E7EB;"></span>
+              <div class="swatch-info"><span class="swatch-hex">#E5E7EB</span><span class="swatch-var">--border (1px)</span></div>
+            </div>
+          </div>
+          <div class="asset-card-foot">One accent color (`#0F766E`) reserved for active flow paths, compliance `PASS` states, and CLI identifiers.</div>
+        </article>
+
+        <!-- Live Typography & Reveal Choreography -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">TOKEN // TYPE &amp; MOTION</span>
+              <span class="asset-name">Masked Line Reveal</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+            </div>
+          </div>
+          <div class="type-specimen">
+            <div class="slide is-active" data-anim-root>
+              <div class="spec-label">Rule Draw · 520ms cubic-bezier(0.16, 1, 0.3, 1)</div>
+              <div class="rule" style="margin-bottom: 14px;"></div>
+
+              <div class="spec-label">Space Grotesk 700 · Display</div>
+              <div class="spec-display" style="margin-bottom: 12px;">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 80ms;">The Deterministic</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 145ms;">AEC Workflow</span></span>
+              </div>
+
+              <div class="spec-label">Inter 400 · Body + JetBrains Mono 500</div>
+              <p class="spec-body">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 215ms;">Staggered 50–80ms masked translateY reveals</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 280ms;">with <code class="code-inline">aeckit-cli</code> inline badges.</span></span>
+              </p>
+            </div>
+          </div>
+          <div class="asset-card-foot">Text scales via `cqw` / `cqh` container units inside `.stage` so 1080×1920 proportions stay identical at any window size.</div>
+        </article>
+
+        <!-- 9:16 Safe Zone Box -->
+        <article class="asset-card">
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">TOKEN // LAYOUT</span>
+              <span class="asset-name">9:16 UI Safe Zone</span>
+            </div>
+          </div>
+          <div class="safezone-demo-wrap">
+            <div class="safezone-mini" aria-label="9:16 safe zone diagram">
+              <div class="safezone-mini-box">82% × 72%<br />SAFE</div>
+            </div>
+            <div class="safezone-specs">
+              <div><strong>TOP:</strong> 10% (status)</div>
+              <div><strong>BOTTOM:</strong> 18% (captions)</div>
+              <div><strong>RIGHT:</strong> 12% (actions)</div>
+              <div><strong>LEFT:</strong> 6% (margin)</div>
+              <div style="margin-top:6px; color:var(--accent);">1080 × 1920 px</div>
+            </div>
+          </div>
+          <div class="asset-card-foot">Uses absolute `top`/`bottom`/`left`/`right` percentages so vertical clearance is computed from height, not width.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         02 // SLIDE ARCHETYPES (LIVE 9:16 MINIATURES)
+         ================================================================= -->
+    <section class="catalog-section" data-category="archetypes">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-index">02 //</span>
+          <h2 class="section-title">Slide Archetypes (Live 9:16)</h2>
+        </div>
+        <span class="section-note">4 repeatable Shorts layouts · Press G to inspect safe zones</span>
+      </div>
+
+      <div class="archetypes-grid">
+
+        <!-- Archetype 1: Title + Vertical Spine -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">ARCHETYPE // 01</span>
+              <span class="asset-name">Title + Vertical Spine</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="section">Copy</button>
+            </div>
+          </div>
+          <div class="mini-stage-well">
+            <div class="stage stage--9x16 mini-stage">
+              <div class="progress-track"><div class="progress-fill" style="transform:scaleX(0.2);"></div></div>
+              <section class="slide slide--title is-active" data-anim-root data-copy-source>
+                <div class="safe-zone">
+                  <header class="slide-meta">
+                    <div class="meta-row">
+                      <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">AECKIT // SYSTEM</span></span>
+                      <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">01 / 05</span></span>
+                    </div>
+                    <div class="rule"></div>
+                  </header>
+                  <div class="copy-block">
+                    <h1>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">The Deterministic</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">AEC Workflow</span></span>
+                    </h1>
+                    <p class="body-copy">
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Human-verified engineering,</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">orchestrated via <code class="code-inline">aeckit-cli</code>.</span></span>
+                    </p>
+                  </div>
+                  <div class="diagram-frame">
+                    <svg viewBox="0 0 320 272" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <clipPath id="g-a1-t1"><rect x="108" y="26" width="204" height="23" /></clipPath>
+                        <clipPath id="g-a1-t2"><rect x="108" y="116" width="204" height="23" /></clipPath>
+                        <clipPath id="g-a1-t3"><rect x="108" y="206" width="204" height="23" /></clipPath>
+                      </defs>
+                      <line class="draw-path" style="--delay: 180ms; --dur: 540ms;" x1="64" y1="14" x2="64" y2="258" stroke="#E5E7EB" stroke-width="1" />
+                      <rect class="draw-path" style="--delay: 240ms; --dur: 400ms;" x="54" y="36" width="20" height="20" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 320ms; --dur: 300ms;" x1="74" y1="46" x2="104" y2="46" stroke="#1A1A1A" stroke-width="1" />
+                      <g clip-path="url(#g-a1-t1)"><text class="svg-label svg-display" style="--delay: 340ms;" x="112" y="45" fill="#1A1A1A" font-size="18" font-weight="700">Goal</text></g>
+                      <line class="draw-path" style="--delay: 420ms; --dur: 360ms;" x1="64" y1="56" x2="64" y2="124" stroke="#0F766E" stroke-width="1.75" />
+                      <rect class="draw-path" style="--delay: 520ms; --dur: 420ms;" x="52" y="124" width="24" height="24" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                      <line class="draw-path" style="--delay: 580ms; --dur: 300ms;" x1="76" y1="136" x2="104" y2="136" stroke="#0F766E" stroke-width="1.25" />
+                      <g clip-path="url(#g-a1-t2)"><text class="svg-label svg-display" style="--delay: 600ms;" x="112" y="135" fill="#0F766E" font-size="18" font-weight="700">Stack</text></g>
+                      <line class="draw-path" style="--delay: 680ms; --dur: 360ms;" x1="64" y1="148" x2="64" y2="216" stroke="#0F766E" stroke-width="1.75" />
+                      <rect class="draw-path" style="--delay: 780ms; --dur: 400ms;" x="54" y="216" width="20" height="20" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 840ms; --dur: 300ms;" x1="74" y1="226" x2="104" y2="226" stroke="#1A1A1A" stroke-width="1" />
+                      <g clip-path="url(#g-a1-t3)"><text class="svg-label svg-display" style="--delay: 860ms;" x="112" y="225" fill="#1A1A1A" font-size="18" font-weight="700">Output</text></g>
+                    </svg>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="asset-card-foot">Hero opener (`9.1cqw` display headline) + 2-line subtitle + tall schematic.</div>
+        </article>
+
+        <!-- Archetype 2: Concept + Wireframe -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">ARCHETYPE // 02</span>
+              <span class="asset-name">Concept + Wireframe</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="section">Copy</button>
+            </div>
+          </div>
+          <div class="mini-stage-well">
+            <div class="stage stage--9x16 mini-stage">
+              <div class="progress-track"><div class="progress-fill" style="transform:scaleX(0.4);"></div></div>
+              <section class="slide is-active" data-anim-root data-copy-source>
+                <div class="safe-zone">
+                  <header class="slide-meta">
+                    <div class="meta-row">
+                      <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 01 // DEFINE</span></span>
+                      <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">02 / 05</span></span>
+                    </div>
+                    <div class="rule"></div>
+                  </header>
+                  <div class="copy-block">
+                    <h1>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Start with the</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Deliverable</span></span>
+                    </h1>
+                    <p class="body-copy">
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Calculations, construction drawings,</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">and building code compliance.</span></span>
+                    </p>
+                  </div>
+                  <div class="diagram-frame">
+                    <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <clipPath id="g-a2-h"><rect x="36" y="27" width="248" height="14" /></clipPath>
+                      </defs>
+                      <line class="draw-path" style="--delay: 160ms; --dur: 420ms;" x1="16" y1="112" x2="304" y2="112" stroke="#E5E7EB" stroke-width="1" />
+                      <line class="draw-path" style="--delay: 190ms; --dur: 420ms;" x1="160" y1="16" x2="160" y2="206" stroke="#E5E7EB" stroke-width="1" />
+                      <rect class="draw-path" style="--delay: 240ms; --dur: 560ms;" x="16" y="16" width="288" height="232" stroke="#1A1A1A" stroke-width="1.5" />
+                      <rect class="draw-path" style="--delay: 360ms; --dur: 520ms;" x="38" y="48" width="244" height="134" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                      <polyline class="draw-path" style="--delay: 460ms; --dur: 280ms;" points="32,62 32,42 52,42" stroke="#0F766E" stroke-width="2" />
+                      <polyline class="draw-path" style="--delay: 500ms; --dur: 280ms;" points="268,42 288,42 288,62" stroke="#0F766E" stroke-width="2" />
+                      <polyline class="draw-path" style="--delay: 540ms; --dur: 280ms;" points="32,168 32,188 52,188" stroke="#0F766E" stroke-width="2" />
+                      <polyline class="draw-path" style="--delay: 580ms; --dur: 280ms;" points="268,188 288,188 288,168" stroke="#0F766E" stroke-width="2" />
+                      <line class="draw-path" style="--delay: 440ms; --dur: 420ms;" x1="16" y1="206" x2="304" y2="206" stroke="#1A1A1A" stroke-width="1.25" />
+                      <g clip-path="url(#g-a2-h)"><text class="svg-label svg-mono" style="--delay: 460ms;" x="38" y="38" fill="#0F766E" font-size="9" font-weight="600" letter-spacing="0.12em">TARGET // DELIVERABLE</text></g>
+                    </svg>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="asset-card-foot">Standard step slide (`8.1cqw` headline) + 2-line body + full-bleed technical frame.</div>
+        </article>
+
+        <!-- Archetype 3: Spec Stack + Bus -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">ARCHETYPE // 03</span>
+              <span class="asset-name">Spec Stack + Bus</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="section">Copy</button>
+            </div>
+          </div>
+          <div class="mini-stage-well">
+            <div class="stage stage--9x16 mini-stage">
+              <div class="progress-track"><div class="progress-fill" style="transform:scaleX(0.6);"></div></div>
+              <section class="slide is-active" data-anim-root data-copy-source>
+                <div class="safe-zone">
+                  <header class="slide-meta">
+                    <div class="meta-row">
+                      <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 02 // CODIFY</span></span>
+                      <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">03 / 05</span></span>
+                    </div>
+                    <div class="rule"></div>
+                  </header>
+                  <div class="copy-block">
+                    <h1>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Give the Agent</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Reliable Tools</span></span>
+                    </h1>
+                  </div>
+                  <div class="stack-list">
+                    <div class="stack-row-mask">
+                      <div class="stack-row" style="--delay: 230ms;">
+                        <div class="stack-key">aeclib</div>
+                        <div class="stack-desc">Compliance logic and material data.</div>
+                      </div>
+                    </div>
+                    <div class="stack-row-mask">
+                      <div class="stack-row" style="--delay: 295ms;">
+                        <div class="stack-key">aeckit<span class="stack-key-sub">skills</span></div>
+                        <div class="stack-desc">Agent workflows and instructions.</div>
+                      </div>
+                    </div>
+                    <div class="stack-row-mask">
+                      <div class="stack-row" style="--delay: 360ms;">
+                        <div class="stack-key">DaC</div>
+                        <div class="stack-desc">Drawing-as-code detail libraries.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="diagram-frame">
+                    <svg viewBox="0 0 320 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect class="draw-path" style="--delay: 340ms; --dur: 340ms;" x="14" y="16" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                      <rect class="draw-path" style="--delay: 410ms; --dur: 340ms;" x="14" y="64" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                      <rect class="draw-path" style="--delay: 480ms; --dur: 340ms;" x="14" y="112" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                      <line class="draw-path" style="--delay: 460ms; --dur: 380ms;" x1="102" y1="30" x2="216" y2="30" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 540ms; --dur: 380ms;" x1="102" y1="78" x2="216" y2="78" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 620ms; --dur: 380ms;" x1="102" y1="126" x2="216" y2="126" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 680ms; --dur: 420ms;" x1="216" y1="30" x2="216" y2="148" stroke="#0F766E" stroke-width="2.25" />
+                    </svg>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="asset-card-foot">3 collapsing sharp-bordered rows (`border-left: 3px`) paired with a compact bus schematic.</div>
+        </article>
+
+        <!-- Archetype 4: CLI Spotlight + Pipeline -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">ARCHETYPE // 04</span>
+              <span class="asset-name">CLI Spotlight + Flow</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="section">Copy</button>
+            </div>
+          </div>
+          <div class="mini-stage-well">
+            <div class="stage stage--9x16 mini-stage">
+              <div class="progress-track"><div class="progress-fill" style="transform:scaleX(1);"></div></div>
+              <section class="slide is-active" data-anim-root data-copy-source>
+                <div class="safe-zone">
+                  <header class="slide-meta">
+                    <div class="meta-row">
+                      <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 04 // CLI</span></span>
+                      <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">05 / 05</span></span>
+                    </div>
+                    <div class="rule"></div>
+                  </header>
+                  <div class="copy-block">
+                    <h1>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">One Interface:</span></span>
+                      <span class="reveal-mask"><span class="reveal-line headline-code" style="--delay: 175ms;">aeckit-cli</span></span>
+                    </h1>
+                    <p class="body-copy">
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Run manually—or let your agent</span></span>
+                      <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">execute the CLI commands.</span></span>
+                    </p>
+                  </div>
+                  <div class="diagram-frame">
+                    <svg viewBox="0 0 320 296" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect class="draw-path" style="--delay: 180ms; --dur: 380ms;" x="70" y="10" width="180" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 340ms; --dur: 260ms;" x1="160" y1="46" x2="160" y2="74" stroke="#0F766E" stroke-width="1.75" />
+                      <rect class="draw-path" style="--delay: 420ms; --dur: 460ms;" x="14" y="74" width="292" height="76" stroke="#0F766E" stroke-width="1.5" />
+                      <rect class="draw-path" style="--delay: 540ms; --dur: 320ms;" x="26" y="102" width="78" height="34" stroke="#1A1A1A" stroke-width="1.25" />
+                      <rect class="draw-path" style="--delay: 610ms; --dur: 320ms;" x="121" y="102" width="78" height="34" stroke="#1A1A1A" stroke-width="1.25" />
+                      <rect class="draw-path" style="--delay: 680ms; --dur: 320ms;" x="216" y="102" width="78" height="34" stroke="#1A1A1A" stroke-width="1.25" />
+                      <line class="draw-path" style="--delay: 760ms; --dur: 260ms;" x1="160" y1="150" x2="160" y2="176" stroke="#0F766E" stroke-width="1.75" />
+                      <rect class="draw-path" style="--delay: 840ms; --dur: 380ms;" x="70" y="176" width="180" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                      <line class="draw-path" style="--delay: 980ms; --dur: 260ms;" x1="160" y1="212" x2="160" y2="244" stroke="#0F766E" stroke-width="1.75" />
+                      <rect class="draw-path" style="--delay: 1060ms; --dur: 420ms;" x="70" y="244" width="180" height="40" stroke="#0F766E" stroke-width="1.75" />
+                    </svg>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="asset-card-foot">Mixed display + accent monospace headline paired with a sequential top-down pipeline.</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =================================================================
+         03 // MODULAR INLINE SVG SCHEMATICS
+         ================================================================= -->
+    <section class="catalog-section" data-category="schematics">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-index">03 //</span>
+          <h2 class="section-title">Inline SVG Schematics</h2>
+        </div>
+        <span class="section-note">5 full diagrams · CTM-scaled non-scaling-stroke + single-line &lt;clipPath&gt; masks</span>
+      </div>
+
+      <div class="schematics-grid">
+
+        <!-- Schematic 1: Vertical Datum Node Spine -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">SVG // 01</span>
+              <span class="asset-name">Vertical Datum Node Spine</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy SVG</button>
+            </div>
+          </div>
+          <div class="schematic-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 320 272" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <defs>
+                  <clipPath id="sc1-a1"><rect x="10" y="32" width="42" height="13" /></clipPath>
+                  <clipPath id="sc1-a2"><rect x="10" y="122" width="42" height="13" /></clipPath>
+                  <clipPath id="sc1-a3"><rect x="10" y="212" width="42" height="13" /></clipPath>
+                  <clipPath id="sc1-t1"><rect x="108" y="26" width="204" height="23" /></clipPath>
+                  <clipPath id="sc1-s1"><rect x="108" y="50" width="204" height="14" /></clipPath>
+                  <clipPath id="sc1-t2"><rect x="108" y="116" width="204" height="23" /></clipPath>
+                  <clipPath id="sc1-s2"><rect x="108" y="140" width="204" height="14" /></clipPath>
+                  <clipPath id="sc1-t3"><rect x="108" y="206" width="204" height="23" /></clipPath>
+                  <clipPath id="sc1-s3"><rect x="108" y="230" width="204" height="14" /></clipPath>
+                </defs>
+                <line class="draw-path" style="--delay: 120ms; --dur: 560ms;" x1="64" y1="14" x2="64" y2="258" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 160ms; --dur: 320ms;" x1="14" y1="46" x2="50" y2="46" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 200ms; --dur: 320ms;" x1="14" y1="136" x2="50" y2="136" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 240ms; --dur: 320ms;" x1="14" y1="226" x2="50" y2="226" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#sc1-a1)"><text class="svg-label svg-mono" style="--delay: 200ms;" x="14" y="42" fill="#6B7280" font-size="9" letter-spacing="0.08em">N-01</text></g>
+                <g clip-path="url(#sc1-a2)"><text class="svg-label svg-mono" style="--delay: 440ms;" x="14" y="132" fill="#0F766E" font-size="9" letter-spacing="0.08em">N-02</text></g>
+                <g clip-path="url(#sc1-a3)"><text class="svg-label svg-mono" style="--delay: 700ms;" x="14" y="222" fill="#6B7280" font-size="9" letter-spacing="0.08em">N-03</text></g>
+                <rect class="draw-path" style="--delay: 180ms; --dur: 420ms;" x="54" y="36" width="20" height="20" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 280ms; --dur: 280ms;" x="61" y="43" width="6" height="6" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 260ms; --dur: 320ms;" x1="74" y1="46" x2="104" y2="46" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#sc1-t1)"><text class="svg-label svg-display" style="--delay: 280ms;" x="112" y="45" fill="#1A1A1A" font-size="18" font-weight="700">Goal</text></g>
+                <g clip-path="url(#sc1-s1)"><text class="svg-label svg-mono" style="--delay: 340ms;" x="112" y="61" fill="#6B7280" font-size="9.5" letter-spacing="0.06em">DELIVERABLE &amp; CODE TARGET</text></g>
+                <line class="draw-path" style="--delay: 370ms; --dur: 380ms;" x1="64" y1="56" x2="64" y2="124" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 460ms; --dur: 240ms;" points="59,117 64,122 69,117" stroke="#0F766E" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 460ms; --dur: 440ms;" x="52" y="124" width="24" height="24" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 540ms; --dur: 300ms;" x="59" y="131" width="10" height="10" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 520ms; --dur: 320ms;" x1="76" y1="136" x2="104" y2="136" stroke="#0F766E" stroke-width="1.25" />
+                <g clip-path="url(#sc1-t2)"><text class="svg-label svg-display" style="--delay: 540ms;" x="112" y="135" fill="#0F766E" font-size="18" font-weight="700">Stack</text></g>
+                <g clip-path="url(#sc1-s2)"><text class="svg-label svg-mono" style="--delay: 600ms;" x="112" y="151" fill="#6B7280" font-size="9.5" letter-spacing="0.06em">AECLIB · SKILLS · DAC</text></g>
+                <line class="draw-path" style="--delay: 620ms; --dur: 380ms;" x1="64" y1="148" x2="64" y2="216" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 720ms; --dur: 240ms;" points="59,209 64,214 69,209" stroke="#0F766E" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 720ms; --dur: 420ms;" x="54" y="216" width="20" height="20" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 820ms; --dur: 320ms;" points="59,226 63,230 70,222" stroke="#0F766E" stroke-width="1.75" />
+                <line class="draw-path" style="--delay: 780ms; --dur: 320ms;" x1="74" y1="226" x2="104" y2="226" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#sc1-t3)"><text class="svg-label svg-display" style="--delay: 800ms;" x="112" y="225" fill="#1A1A1A" font-size="18" font-weight="700">Output</text></g>
+                <g clip-path="url(#sc1-s3)"><text class="svg-label svg-mono" style="--delay: 860ms;" x="112" y="241" fill="#6B7280" font-size="9.5" letter-spacing="0.06em">CALC REPORT &amp; PERMIT SET</text></g>
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">3-node architectural elevation spine. Swap labels for any lifecycle, stack, or step sequence.</div>
+        </article>
+
+        <!-- Schematic 2: Blueprint Sheet & Title Block -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">SVG // 02</span>
+              <span class="asset-name">Blueprint Sheet &amp; Title Block</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy SVG</button>
+            </div>
+          </div>
+          <div class="schematic-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <defs>
+                  <clipPath id="sc2-hdr"><rect x="36" y="27" width="248" height="14" /></clipPath>
+                  <clipPath id="sc2-top"><rect x="44" y="64" width="232" height="15" /></clipPath>
+                  <clipPath id="sc2-bot"><rect x="44" y="150" width="232" height="13" /></clipPath>
+                  <clipPath id="sc2-tb1"><rect x="20" y="213" width="280" height="12" /></clipPath>
+                  <clipPath id="sc2-tb2"><rect x="20" y="226" width="280" height="14" /></clipPath>
+                </defs>
+                <line class="draw-path" style="--delay: 100ms; --dur: 460ms;" x1="16" y1="62" x2="304" y2="62" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 125ms; --dur: 460ms;" x1="16" y1="112" x2="304" y2="112" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 150ms; --dur: 460ms;" x1="16" y1="162" x2="304" y2="162" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 115ms; --dur: 460ms;" x1="88" y1="16" x2="88" y2="206" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 140ms; --dur: 460ms;" x1="160" y1="16" x2="160" y2="206" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 165ms; --dur: 460ms;" x1="232" y1="16" x2="232" y2="206" stroke="#E5E7EB" stroke-width="1" />
+                <rect class="draw-path" style="--delay: 180ms; --dur: 620ms;" x="16" y="16" width="288" height="232" stroke="#1A1A1A" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 300ms; --dur: 560ms;" x="38" y="48" width="244" height="134" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <polyline class="draw-path" style="--delay: 400ms; --dur: 320ms;" points="32,62 32,42 52,42" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 440ms; --dur: 320ms;" points="268,42 288,42 288,62" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 480ms; --dur: 320ms;" points="32,168 32,188 52,188" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 520ms; --dur: 320ms;" points="268,188 288,188 288,168" stroke="#0F766E" stroke-width="2" />
+                <g clip-path="url(#sc2-hdr)"><text class="svg-label svg-mono" style="--delay: 400ms;" x="38" y="38" fill="#0F766E" font-size="9" font-weight="600" letter-spacing="0.12em">TARGET // PERMIT DELIVERABLE</text></g>
+                <line class="draw-path" style="--delay: 460ms; --dur: 360ms;" x1="119" y1="56" x2="119" y2="174" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 500ms; --dur: 360ms;" x1="201" y1="56" x2="201" y2="174" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 540ms; --dur: 340ms;" x1="52" y1="116" x2="106" y2="116" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 580ms; --dur: 260ms;" x1="58" y1="98" x2="58" y2="112" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 610ms; --dur: 260ms;" x1="79" y1="98" x2="79" y2="112" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 640ms; --dur: 260ms;" x1="100" y1="98" x2="100" y2="112" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 660ms; --dur: 260ms;" x1="58" y1="98" x2="100" y2="98" stroke="#0F766E" stroke-width="1.25" />
+                <polygon class="draw-path" style="--delay: 680ms; --dur: 280ms;" points="52,126 57,117 62,126" stroke="#1A1A1A" stroke-width="1.25" />
+                <polygon class="draw-path" style="--delay: 700ms; --dur: 280ms;" points="96,126 101,117 106,126" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 580ms; --dur: 380ms;" x="135" y="92" width="50" height="36" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 640ms; --dur: 260ms;" x1="160" y1="92" x2="160" y2="128" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 680ms; --dur: 260ms;" x1="135" y1="110" x2="160" y2="110" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 720ms; --dur: 260ms;" x1="135" y1="136" x2="185" y2="136" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 740ms; --dur: 200ms;" x1="135" y1="132" x2="135" y2="140" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 760ms; --dur: 200ms;" x1="185" y1="132" x2="185" y2="140" stroke="#0F766E" stroke-width="1" />
+                <rect class="draw-path" style="--delay: 620ms; --dur: 340ms;" x="217" y="94" width="48" height="34" stroke="#1A1A1A" stroke-width="1.25" />
+                <polyline class="draw-path" style="--delay: 740ms; --dur: 320ms;" points="231,111 238,118 252,103" stroke="#0F766E" stroke-width="2" />
+                <g clip-path="url(#sc2-top)">
+                  <text class="svg-label svg-mono" style="--delay: 600ms;" x="79" y="76" text-anchor="middle" fill="#1A1A1A" font-size="9.5" font-weight="600" letter-spacing="0.08em">CALC</text>
+                  <text class="svg-label svg-mono" style="--delay: 650ms;" x="160" y="76" text-anchor="middle" fill="#1A1A1A" font-size="9.5" font-weight="600" letter-spacing="0.08em">DWG</text>
+                  <text class="svg-label svg-mono" style="--delay: 700ms;" x="241" y="76" text-anchor="middle" fill="#1A1A1A" font-size="9.5" font-weight="600" letter-spacing="0.08em">CODE</text>
+                </g>
+                <g clip-path="url(#sc2-bot)">
+                  <text class="svg-label svg-mono" style="--delay: 760ms;" x="79" y="160" text-anchor="middle" fill="#6B7280" font-size="8">LOADS</text>
+                  <text class="svg-label svg-mono" style="--delay: 800ms;" x="160" y="160" text-anchor="middle" fill="#6B7280" font-size="8">SHEETS</text>
+                  <text class="svg-label svg-mono" style="--delay: 840ms;" x="241" y="160" text-anchor="middle" fill="#0F766E" font-size="8" font-weight="600">PASS</text>
+                </g>
+                <line class="draw-path" style="--delay: 360ms; --dur: 460ms;" x1="16" y1="206" x2="304" y2="206" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 420ms; --dur: 280ms;" x1="154" y1="206" x2="154" y2="248" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 460ms; --dur: 280ms;" x1="234" y1="206" x2="234" y2="248" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#sc2-tb1)">
+                  <text class="svg-label svg-mono" style="--delay: 500ms;" x="26" y="222" fill="#6B7280" font-size="7.5" letter-spacing="0.08em">PROJECT SPEC</text>
+                  <text class="svg-label svg-mono" style="--delay: 580ms;" x="164" y="222" fill="#6B7280" font-size="7.5" letter-spacing="0.08em">CODE</text>
+                  <text class="svg-label svg-mono" style="--delay: 650ms;" x="244" y="222" fill="#6B7280" font-size="7.5" letter-spacing="0.08em">SHEET</text>
+                </g>
+                <g clip-path="url(#sc2-tb2)">
+                  <text class="svg-label svg-mono" style="--delay: 550ms;" x="26" y="237" fill="#1A1A1A" font-size="9.5" font-weight="600">PERMIT PACKAGE</text>
+                  <text class="svg-label svg-mono" style="--delay: 620ms;" x="164" y="237" fill="#1A1A1A" font-size="9.5" font-weight="600">IBC / ASCE</text>
+                  <text class="svg-label svg-mono" style="--delay: 690ms;" x="244" y="237" fill="#0F766E" font-size="9.5" font-weight="600">S-001</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">CAD sheet grid, target framing brackets, 3-zone viewport, and compartmentalized title block.</div>
+        </article>
+
+        <!-- Schematic 3: 3-to-1 Conduit & Unified Bus -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">SVG // 03</span>
+              <span class="asset-name">3-to-1 Conduit &amp; Bus</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy SVG</button>
+            </div>
+          </div>
+          <div class="schematic-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 320 156" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <defs>
+                  <clipPath id="sc3-p1"><rect x="16" y="21" width="84" height="16" /></clipPath>
+                  <clipPath id="sc3-p2"><rect x="16" y="69" width="84" height="16" /></clipPath>
+                  <clipPath id="sc3-p3"><rect x="16" y="117" width="84" height="16" /></clipPath>
+                  <clipPath id="sc3-b1"><rect x="236" y="63" width="78" height="13" /></clipPath>
+                  <clipPath id="sc3-b2"><rect x="236" y="77" width="78" height="13" /></clipPath>
+                  <clipPath id="sc3-b3"><rect x="236" y="96" width="78" height="13" /></clipPath>
+                </defs>
+                <rect class="draw-path" style="--delay: 140ms; --dur: 380ms;" x="14" y="16" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 210ms; --dur: 380ms;" x="14" y="64" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 280ms; --dur: 380ms;" x="14" y="112" width="88" height="28" stroke="#1A1A1A" stroke-width="1.25" />
+                <g clip-path="url(#sc3-p1)"><text class="svg-label svg-mono" style="--delay: 200ms;" x="24" y="34" fill="#1A1A1A" font-size="10.5" font-weight="600">aeclib</text></g>
+                <g clip-path="url(#sc3-p2)"><text class="svg-label svg-mono" style="--delay: 270ms;" x="24" y="82" fill="#1A1A1A" font-size="10.5" font-weight="600">skills</text></g>
+                <g clip-path="url(#sc3-p3)"><text class="svg-label svg-mono" style="--delay: 340ms;" x="24" y="130" fill="#1A1A1A" font-size="10.5" font-weight="600">DaC</text></g>
+                <line class="draw-path" style="--delay: 260ms; --dur: 420ms;" x1="102" y1="30" x2="216" y2="30" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 340ms; --dur: 420ms;" x1="102" y1="78" x2="216" y2="78" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 420ms; --dur: 420ms;" x1="102" y1="126" x2="216" y2="126" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 360ms; --dur: 200ms;" x1="158" y1="26" x2="158" y2="34" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 440ms; --dur: 200ms;" x1="158" y1="74" x2="158" y2="82" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 520ms; --dur: 200ms;" x1="158" y1="122" x2="158" y2="130" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 480ms; --dur: 480ms;" x1="216" y1="30" x2="216" y2="148" stroke="#0F766E" stroke-width="2.25" />
+                <polyline class="draw-path" style="--delay: 720ms; --dur: 240ms;" points="210,141 216,147 222,141" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 500ms; --dur: 220ms;" x="212" y="26" width="8" height="8" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 580ms; --dur: 220ms;" x="212" y="74" width="8" height="8" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 660ms; --dur: 220ms;" x="212" y="122" width="8" height="8" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <line class="draw-path" style="--delay: 620ms; --dur: 320ms;" x1="224" y1="78" x2="236" y2="78" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#sc3-b1)"><text class="svg-label svg-mono" style="--delay: 620ms;" x="240" y="74" fill="#0F766E" font-size="9" font-weight="600" letter-spacing="0.08em">UNIFIED</text></g>
+                <g clip-path="url(#sc3-b2)"><text class="svg-label svg-mono" style="--delay: 670ms;" x="240" y="88" fill="#1A1A1A" font-size="9" font-weight="600" letter-spacing="0.08em">EXEC BUS</text></g>
+                <g clip-path="url(#sc3-b3)"><text class="svg-label svg-mono" style="--delay: 720ms;" x="240" y="106" fill="#6B7280" font-size="8">3 -&gt; 1 FLOW</text></g>
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Three horizontal conduits converging onto a vertical accent bus with square junction nodes.</div>
+        </article>
+
+        <!-- Schematic 4: Stacked Multi-Sheet Report & Stamp -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">SVG // 04</span>
+              <span class="asset-name">Multi-Sheet Report + Stamp</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy SVG</button>
+            </div>
+          </div>
+          <div class="schematic-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <defs>
+                  <clipPath id="sc4-sh3"><rect x="176" y="19" width="108" height="13" /></clipPath>
+                  <clipPath id="sc4-sh2"><rect x="148" y="41" width="110" height="13" /></clipPath>
+                  <clipPath id="sc4-hdr"><rect x="40" y="64" width="190" height="14" /></clipPath>
+                  <clipPath id="sc4-th"><rect x="40" y="89" width="186" height="12" /></clipPath>
+                  <clipPath id="sc4-r1"><rect x="162" y="109" width="60" height="13" /></clipPath>
+                  <clipPath id="sc4-r2"><rect x="162" y="131" width="60" height="13" /></clipPath>
+                  <clipPath id="sc4-r3"><rect x="162" y="153" width="60" height="13" /></clipPath>
+                  <clipPath id="sc4-v1"><rect x="100" y="196" width="118" height="14" /></clipPath>
+                  <clipPath id="sc4-v2"><rect x="100" y="213" width="118" height="13" /></clipPath>
+                </defs>
+                <rect class="draw-path" style="--delay: 120ms; --dur: 520ms;" x="82" y="14" width="206" height="196" fill="#F8F8F6" stroke="#D1D5DB" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 220ms; --dur: 320ms;" x1="82" y1="36" x2="288" y2="36" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#sc4-sh3)"><text class="svg-label svg-mono" style="--delay: 260ms;" x="186" y="29" fill="#6B7280" font-size="8" letter-spacing="0.08em">PERMIT PKG // 03</text></g>
+                <rect class="draw-path" style="--delay: 220ms; --dur: 520ms;" x="56" y="36" width="206" height="196" fill="#F8F8F6" stroke="#9CA3AF" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 320ms; --dur: 320ms;" x1="56" y1="58" x2="262" y2="58" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#sc4-sh2)"><text class="svg-label svg-mono" style="--delay: 360ms;" x="158" y="51" fill="#6B7280" font-size="8" letter-spacing="0.08em">CODE TRACE // 02</text></g>
+                <rect class="draw-path" style="--delay: 320ms; --dur: 580ms;" x="30" y="58" width="206" height="194" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 420ms; --dur: 360ms;" x1="30" y1="84" x2="236" y2="84" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 480ms; --dur: 340ms;" x1="44" y1="104" x2="222" y2="104" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 530ms; --dur: 340ms;" x1="44" y1="126" x2="222" y2="126" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 580ms; --dur: 340ms;" x1="44" y1="148" x2="222" y2="148" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 630ms; --dur: 340ms;" x1="44" y1="170" x2="222" y2="170" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 560ms; --dur: 320ms;" x1="158" y1="92" x2="158" y2="170" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 600ms; --dur: 280ms;" x1="44" y1="115" x2="132" y2="115" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 640ms; --dur: 280ms;" x1="44" y1="137" x2="118" y2="137" stroke="#6B7280" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 680ms; --dur: 280ms;" x1="44" y1="159" x2="140" y2="159" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 700ms; --dur: 420ms;" x="44" y="186" width="178" height="50" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 760ms; --dur: 260ms;" x1="92" y1="186" x2="92" y2="236" stroke="#0F766E" stroke-width="1" />
+                <polyline class="draw-path" style="--delay: 820ms; --dur: 340ms;" points="59,211 66,218 79,203" stroke="#0F766E" stroke-width="2" />
+                <g clip-path="url(#sc4-hdr)"><text class="svg-label svg-mono" style="--delay: 460ms;" x="44" y="75" fill="#1A1A1A" font-size="9" font-weight="600" letter-spacing="0.08em">CALC REPORT // 01</text></g>
+                <g clip-path="url(#sc4-th)">
+                  <text class="svg-label svg-mono" style="--delay: 580ms;" x="44" y="99" fill="#6B7280" font-size="7.5" letter-spacing="0.08em">PARAMETER / PROVISION</text>
+                  <text class="svg-label svg-mono" style="--delay: 600ms;" x="166" y="99" fill="#6B7280" font-size="7.5" letter-spacing="0.08em">CHECK</text>
+                </g>
+                <g clip-path="url(#sc4-r1)"><text class="svg-label svg-mono" style="--delay: 640ms;" x="166" y="119" fill="#0F766E" font-size="8.5" font-weight="600">PASS</text></g>
+                <g clip-path="url(#sc4-r2)"><text class="svg-label svg-mono" style="--delay: 680ms;" x="166" y="141" fill="#0F766E" font-size="8.5" font-weight="600">PASS</text></g>
+                <g clip-path="url(#sc4-r3)"><text class="svg-label svg-mono" style="--delay: 720ms;" x="166" y="163" fill="#0F766E" font-size="8.5" font-weight="600">PASS</text></g>
+                <g clip-path="url(#sc4-v1)"><text class="svg-label svg-mono" style="--delay: 800ms;" x="104" y="207" fill="#0F766E" font-size="9" font-weight="600" letter-spacing="0.08em">HUMAN VERIFIED</text></g>
+                <g clip-path="url(#sc4-v2)"><text class="svg-label svg-mono" style="--delay: 850ms;" x="104" y="223" fill="#6B7280" font-size="8" letter-spacing="0.04em">SUBMITTAL READY</text></g>
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Offset wireframe stack with flat `#F8F8F6` occlusion, compliance `PASS` table, and PE review stamp box.</div>
+        </article>
+
+        <!-- Schematic 5: CLI Orchestration Pipeline -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">SVG // 05</span>
+              <span class="asset-name">CLI Orchestration Pipeline</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy SVG</button>
+            </div>
+          </div>
+          <div class="schematic-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 320 296" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <defs>
+                  <clipPath id="sc5-g"><rect x="72" y="18" width="176" height="19" /></clipPath>
+                  <clipPath id="sc5-cli"><rect x="20" y="77" width="280" height="12" /></clipPath>
+                  <clipPath id="sc5-m"><rect x="24" y="110" width="272" height="17" /></clipPath>
+                  <clipPath id="sc5-r"><rect x="72" y="184" width="176" height="19" /></clipPath>
+                  <clipPath id="sc5-p"><rect x="72" y="253" width="176" height="20" /></clipPath>
+                </defs>
+                <rect class="draw-path" style="--delay: 120ms; --dur: 420ms;" x="70" y="10" width="180" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                <g clip-path="url(#sc5-g)"><text class="svg-label svg-display" style="--delay: 190ms;" x="160" y="33" text-anchor="middle" fill="#1A1A1A" font-size="13.5" font-weight="700">Goal</text></g>
+                <line class="draw-path" style="--delay: 300ms; --dur: 280ms;" x1="160" y1="46" x2="160" y2="74" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 380ms; --dur: 180ms;" points="155,68 160,73 165,68" stroke="#0F766E" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 380ms; --dur: 520ms;" x="14" y="74" width="292" height="76" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 440ms; --dur: 340ms;" x1="14" y1="92" x2="306" y2="92" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#sc5-cli)">
+                  <text class="svg-label svg-mono" style="--delay: 440ms;" x="24" y="86" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.06em">$ aeckit</text>
+                  <text class="svg-label svg-mono" style="--delay: 480ms;" x="296" y="86" text-anchor="end" fill="#6B7280" font-size="7.5" letter-spacing="0.06em">wizard | --json</text>
+                </g>
+                <rect class="draw-path" style="--delay: 480ms; --dur: 340ms;" x="26" y="102" width="78" height="34" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 550ms; --dur: 340ms;" x="121" y="102" width="78" height="34" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 620ms; --dur: 340ms;" x="216" y="102" width="78" height="34" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <g clip-path="url(#sc5-m)">
+                  <text class="svg-label svg-mono" style="--delay: 520ms;" x="65" y="123" text-anchor="middle" fill="#1A1A1A" font-size="10.5" font-weight="600">aeclib</text>
+                  <text class="svg-label svg-mono" style="--delay: 590ms;" x="160" y="123" text-anchor="middle" fill="#1A1A1A" font-size="10.5" font-weight="600">skills</text>
+                  <text class="svg-label svg-mono" style="--delay: 660ms;" x="255" y="123" text-anchor="middle" fill="#1A1A1A" font-size="10.5" font-weight="600">DaC</text>
+                </g>
+                <line class="draw-path" style="--delay: 700ms; --dur: 280ms;" x1="160" y1="150" x2="160" y2="176" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 780ms; --dur: 180ms;" points="155,170 160,175 165,170" stroke="#0F766E" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 780ms; --dur: 420ms;" x="70" y="176" width="180" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                <g clip-path="url(#sc5-r)"><text class="svg-label svg-display" style="--delay: 840ms;" x="160" y="199" text-anchor="middle" fill="#1A1A1A" font-size="13.5" font-weight="700">Report</text></g>
+                <line class="draw-path" style="--delay: 920ms; --dur: 280ms;" x1="160" y1="212" x2="160" y2="244" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 1000ms; --dur: 180ms;" points="155,238 160,243 165,238" stroke="#0F766E" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 1000ms; --dur: 440ms;" x="70" y="244" width="180" height="40" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 1060ms; --dur: 380ms;" x="75" y="249" width="170" height="30" stroke="#E5E7EB" stroke-width="1" />
+                <polyline class="draw-path" style="--delay: 1120ms; --dur: 280ms;" points="214,264 219,269 229,258" stroke="#0F766E" stroke-width="1.75" />
+                <g clip-path="url(#sc5-p)"><text class="svg-label svg-display" style="--delay: 1060ms;" x="150" y="269" text-anchor="middle" fill="#0F766E" font-size="14" font-weight="700">Permit</text></g>
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">4-stage vertical flow with `$ aeckit` (`wizard | --json`) module triad and double-bordered terminal output.</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- =================================================================
+         04 // MICRO ENGINEERING GLYPHS & DRAFTING PRIMITIVES
+         ================================================================= -->
+    <section class="catalog-section" data-category="glyphs">
+      <div class="section-head">
+        <div class="section-head-left">
+          <span class="section-index">04 //</span>
+          <h2 class="section-title">Micro Engineering Glyphs</h2>
+        </div>
+        <span class="section-note">5 pure-stroke AEC symbols · Click Replay or Copy SVG on any glyph</span>
+      </div>
+
+      <div class="glyphs-grid">
+
+        <!-- Glyph 1: Structural Beam & Uniform Load -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">GLYPH // CALC</span>
+              <span class="asset-name">Beam + Load</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy</button>
+            </div>
+          </div>
+          <div class="glyph-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 80 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <line class="draw-path" style="--delay: 80ms; --dur: 340ms;" x1="12" y1="36" x2="68" y2="36" stroke="#1A1A1A" stroke-width="1.75" />
+                <line class="draw-path" style="--delay: 140ms; --dur: 260ms;" x1="19" y1="16" x2="19" y2="31" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 180ms; --dur: 260ms;" x1="40" y1="16" x2="40" y2="31" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 220ms; --dur: 260ms;" x1="61" y1="16" x2="61" y2="31" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 250ms; --dur: 280ms;" x1="19" y1="16" x2="61" y2="16" stroke="#0F766E" stroke-width="1.25" />
+                <polygon class="draw-path" style="--delay: 300ms; --dur: 280ms;" points="13,47 18,37 23,47" stroke="#1A1A1A" stroke-width="1.25" />
+                <polygon class="draw-path" style="--delay: 340ms; --dur: 280ms;" points="57,47 62,37 67,47" stroke="#1A1A1A" stroke-width="1.25" />
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Simply supported span with uniform load distribution.</div>
+        </article>
+
+        <!-- Glyph 2: Floorplan + Dimension Witness -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">GLYPH // DWG</span>
+              <span class="asset-name">Plan + Dim</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy</button>
+            </div>
+          </div>
+          <div class="glyph-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 80 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <rect class="draw-path" style="--delay: 80ms; --dur: 380ms;" x="14" y="10" width="52" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 180ms; --dur: 260ms;" x1="40" y1="10" x2="40" y2="46" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 240ms; --dur: 260ms;" x1="14" y1="28" x2="40" y2="28" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 300ms; --dur: 300ms;" x1="14" y1="54" x2="66" y2="54" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 340ms; --dur: 180ms;" x1="14" y1="50" x2="14" y2="58" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 380ms; --dur: 180ms;" x1="66" y1="50" x2="66" y2="58" stroke="#0F766E" stroke-width="1.25" />
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Orthogonal partition wireframe with dimension witness ticks.</div>
+        </article>
+
+        <!-- Glyph 3: Compliance Check Box -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">GLYPH // CODE</span>
+              <span class="asset-name">Pass Matrix</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy</button>
+            </div>
+          </div>
+          <div class="glyph-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 80 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <rect class="draw-path" style="--delay: 80ms; --dur: 360ms;" x="16" y="14" width="48" height="36" stroke="#1A1A1A" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 240ms; --dur: 340ms;" points="29,32 37,40 52,23" stroke="#0F766E" stroke-width="2.25" />
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Sharp code-compliance check enclosure (`aeclib` PASS).</div>
+        </article>
+
+        <!-- Glyph 4: Nested Datum Target Node -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">GLYPH // DATUM</span>
+              <span class="asset-name">Target Node</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy</button>
+            </div>
+          </div>
+          <div class="glyph-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 80 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <line class="draw-path" style="--delay: 60ms; --dur: 300ms;" x1="8" y1="32" x2="72" y2="32" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 90ms; --dur: 300ms;" x1="40" y1="6" x2="40" y2="58" stroke="#E5E7EB" stroke-width="1" />
+                <rect class="draw-path" style="--delay: 160ms; --dur: 400ms;" x="26" y="18" width="28" height="28" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 300ms; --dur: 300ms;" x="34" y="26" width="12" height="12" stroke="#1A1A1A" stroke-width="1.25" />
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Nested concentric square node for workflow spine junctions.</div>
+        </article>
+
+        <!-- Glyph 5: Registration Corner Brackets -->
+        <article class="asset-card" data-replay-card>
+          <div class="asset-card-head">
+            <div class="asset-meta">
+              <span class="asset-id">GLYPH // FRAME</span>
+              <span class="asset-name">Crop Brackets</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn" data-replay>Replay</button>
+              <button type="button" class="mini-btn" data-copy="svg">Copy</button>
+            </div>
+          </div>
+          <div class="glyph-stage">
+            <div class="diagram-frame slide is-active" data-anim-root>
+              <svg viewBox="0 0 80 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-copy-source>
+                <rect class="draw-path" style="--delay: 80ms; --dur: 360ms;" x="20" y="14" width="40" height="36" stroke="#E5E7EB" stroke-width="1" />
+                <polyline class="draw-path" style="--delay: 160ms; --dur: 240ms;" points="14,24 14,10 28,10" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 210ms; --dur: 240ms;" points="52,10 66,10 66,24" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 260ms; --dur: 240ms;" points="14,40 14,54 28,54" stroke="#0F766E" stroke-width="2" />
+                <polyline class="draw-path" style="--delay: 310ms; --dur: 240ms;" points="52,54 66,54 66,40" stroke="#0F766E" stroke-width="2" />
+              </svg>
+            </div>
+          </div>
+          <div class="asset-card-foot">Corner registration marks for framing target deliverables.</div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const sections = Array.from(document.querySelectorAll('.catalog-section'));
+      const replayAllBtn = document.getElementById('btn-replay-all');
+      const guidesBtn = document.getElementById('btn-guides');
+
+      // Measure every .draw-path inside a given root using its SVG screen CTM
+      function measureSvgs(root = document) {
+        const svgs = root.querySelectorAll('svg');
+        svgs.forEach((svg) => {
+          let scale = 1;
+          if (typeof svg.getScreenCTM === 'function') {
+            const ctm = svg.getScreenCTM();
+            if (ctm) {
+              const s = Math.hypot(ctm.a, ctm.b);
+              if (Number.isFinite(s) && s > 0) scale = s;
+            }
+          }
+          svg.querySelectorAll('.draw-path').forEach((el) => {
+            let length = 600;
+            if (typeof el.getTotalLength === 'function') {
+              try {
+                const raw = el.getTotalLength();
+                if (Number.isFinite(raw) && raw > 0) {
+                  length = Math.ceil(Math.max(raw, raw * scale)) + 4;
+                }
+              } catch (_) {
+                length = 600;
+              }
+            }
+            el.style.setProperty('--len', String(length));
+          });
+        });
+      }
+
+      function replayCard(card) {
+        const animRoot = card.querySelector('[data-anim-root]');
+        if (!animRoot) return;
+        measureSvgs(card);
+        animRoot.classList.remove('is-active');
+        void animRoot.offsetWidth;
+        requestAnimationFrame(() => {
+          animRoot.classList.add('is-active');
+        });
+      }
+
+      function replayAllVisible() {
+        document.querySelectorAll('.catalog-section:not(.is-hidden) [data-replay-card]').forEach(replayCard);
+      }
+
+      function setFilter(category) {
+        filterBtns.forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.filter === category);
+        });
+        sections.forEach((sec) => {
+          const visible = category === 'all' || sec.dataset.category === category;
+          sec.classList.toggle('is-hidden', !visible);
+        });
+        // Re-measure & replay newly visible cards
+        requestAnimationFrame(() => replayAllVisible());
+      }
+
+      function toggleGuides() {
+        const active = document.body.classList.toggle('show-guides');
+        guidesBtn.classList.toggle('is-on', active);
+      }
+
+      // Cleanly serialize SVG or HTML markup (strips runtime-only --len inline vars)
+      function extractCleanMarkup(card) {
+        const source = card.querySelector('[data-copy-source]');
+        if (!source) return '';
+        const clone = source.cloneNode(true);
+        clone.removeAttribute('data-copy-source');
+        clone.removeAttribute('data-anim-root');
+        clone.querySelectorAll('.draw-path').forEach((el) => {
+          el.style.removeProperty('--len');
+        });
+        return clone.outerHTML;
+      }
+
+      // Bind filter buttons
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+      });
+
+      // Bind per-card Replay & Copy buttons
+      document.querySelectorAll('[data-replay-card]').forEach((card) => {
+        const replayBtn = card.querySelector('[data-replay]');
+        if (replayBtn) {
+          replayBtn.addEventListener('click', () => replayCard(card));
+        }
+
+        const copyBtn = card.querySelector('[data-copy]');
+        if (copyBtn) {
+          const defaultLabel = copyBtn.textContent;
+          copyBtn.addEventListener('click', async () => {
+            const markup = extractCleanMarkup(card);
+            try {
+              await navigator.clipboard.writeText(markup);
+              copyBtn.textContent = 'Copied';
+              copyBtn.classList.add('mini-btn--copied');
+              setTimeout(() => {
+                copyBtn.textContent = defaultLabel;
+                copyBtn.classList.remove('mini-btn--copied');
+              }, 1400);
+            } catch (_) {
+              copyBtn.textContent = 'Error';
+              setTimeout(() => {
+                copyBtn.textContent = defaultLabel;
+              }, 1400);
+            }
+          });
+        }
+      });
+
+      replayAllBtn.addEventListener('click', replayAllVisible);
+      guidesBtn.addEventListener('click', toggleGuides);
+
+      // Keyboard shortcuts: R to replay all, G to toggle safe-zone guides
+      window.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (event.code === 'KeyR') {
+          event.preventDefault();
+          replayAllVisible();
+        } else if (event.code === 'KeyG') {
+          event.preventDefault();
+          toggleGuides();
+        }
+      });
+
+      window.addEventListener('resize', () => measureSvgs(document));
+
+      // Initial measurement + clean entrance choreography
+      measureSvgs(document);
+      replayAllVisible();
+    })();
+  </script>
+</body>
+</html>

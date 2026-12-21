@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aeckit Landscape Template (16:9)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage stage--16x9" id="stage" aria-label="16:9 Landscape Slide Deck">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="deck-track deck-track--horizontal" id="deck-track">
+        <!-- SLIDE 1 -->
+        <section class="slide slide--title" data-slide="1">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">AECKIT // WALKTHROUGH</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">01 / 02</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="split-grid">
+              <div class="split-col">
+                <div class="copy-block">
+                  <h1>
+                    <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Deterministic</span></span>
+                    <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Engineering Stack</span></span>
+                  </h1>
+                  <p class="body-copy">
+                    <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Split-screen 16:9 Swiss layout for YouTube</span></span>
+                    <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">walkthroughs and documentation embeds.</span></span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="diagram-frame">
+                <svg viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <clipPath id="l1-a"><rect x="64" y="42" width="232" height="22" /></clipPath>
+                    <clipPath id="l1-b"><rect x="64" y="130" width="232" height="22" /></clipPath>
+                    <clipPath id="l1-c"><rect x="64" y="218" width="232" height="22" /></clipPath>
+                  </defs>
+                  <rect class="draw-path" style="--delay: 200ms; --dur: 420ms;" x="56" y="28" width="248" height="48" stroke="#1A1A1A" stroke-width="1.5" />
+                  <line class="draw-path" style="--delay: 380ms; --dur: 280ms;" x1="180" y1="76" x2="180" y2="116" stroke="#0F766E" stroke-width="1.75" />
+                  <rect class="draw-path" style="--delay: 460ms; --dur: 420ms;" x="56" y="116" width="248" height="48" stroke="#0F766E" stroke-width="1.75" />
+                  <line class="draw-path" style="--delay: 640ms; --dur: 280ms;" x1="180" y1="164" x2="180" y2="204" stroke="#0F766E" stroke-width="1.75" />
+                  <rect class="draw-path" style="--delay: 720ms; --dur: 420ms;" x="56" y="204" width="248" height="48" stroke="#1A1A1A" stroke-width="1.5" />
+                  <g clip-path="url(#l1-a)">
+                    <text class="svg-label svg-mono" style="--delay: 280ms;" x="180" y="57" text-anchor="middle" fill="#1A1A1A" font-size="11" font-weight="600">01 // GOAL &amp; INPUTS</text>
+                  </g>
+                  <g clip-path="url(#l1-b)">
+                    <text class="svg-label svg-mono" style="--delay: 540ms;" x="180" y="145" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="600">02 // AECLIB + SKILLS + DAC</text>
+                  </g>
+                  <g clip-path="url(#l1-c)">
+                    <text class="svg-label svg-mono" style="--delay: 800ms;" x="180" y="233" text-anchor="middle" fill="#1A1A1A" font-size="11" font-weight="600">03 // VERIFIED PERMIT SET</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" data-slide="2">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 01 // ARCHITECTURE</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">02 / 02</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="split-grid">
+              <div class="split-col">
+                <div class="copy-block">
+                  <h1>
+                    <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">One Interface:</span></span>
+                    <span class="reveal-mask"><span class="reveal-line headline-code" style="--delay: 175ms;">aeckit-cli</span></span>
+                  </h1>
+                </div>
+                <div class="stack-list" role="list">
+                  <div class="stack-row-mask" role="listitem">
+                    <div class="stack-row" style="--delay: 230ms;">
+                      <div class="stack-key">wizard</div>
+                      <div class="stack-desc">Interactive human engineering workflow.</div>
+                    </div>
+                  </div>
+                  <div class="stack-row-mask" role="listitem">
+                    <div class="stack-row" style="--delay: 295ms;">
+                      <div class="stack-key">--json</div>
+                      <div class="stack-desc">Structured agent execution &amp; patching.</div>
+                    </div>
+                  </div>
+                  <div class="stack-row-mask" role="listitem">
+                    <div class="stack-row" style="--delay: 360ms;">
+                      <div class="stack-key">trace</div>
+                      <div class="stack-desc">Auditable calculation report output.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="diagram-frame">
+                <svg viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <clipPath id="l2-t"><rect x="32" y="128" width="296" height="22" /></clipPath>
+                  </defs>
+                  <rect class="draw-path" style="--delay: 220ms; --dur: 520ms;" x="24" y="24" width="312" height="232" stroke="#1A1A1A" stroke-width="1.5" />
+                  <line class="draw-path" style="--delay: 340ms; --dur: 420ms;" x1="24" y1="64" x2="336" y2="64" stroke="#E5E7EB" stroke-width="1" />
+                  <g clip-path="url(#l2-t)">
+                    <text class="svg-label svg-mono" style="--delay: 440ms;" x="180" y="144" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="600">$ aeckit module wind-criteria trace</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <button type="button" class="hud-autoplay" id="hud-autoplay" aria-pressed="false" title="Toggle Auto-Play (A)">
+      <div class="hud-autoplay-inner">
+        <span class="hud-indicator-dot" aria-hidden="true"></span>
+        <span id="hud-autoplay-label">Auto-Play: Paused</span>
+      </div>
+      <div class="hud-autoplay-bar" aria-hidden="true">
+        <div class="hud-autoplay-fill" id="hud-autoplay-fill"></div>
+      </div>
+    </button>
+
+    <div class="hud-controls" id="hud-controls">
+      <div class="hud-nav-row">
+        <button type="button" class="hud-btn" id="btn-prev" aria-label="Previous slide">←</button>
+        <span class="hud-counter" id="hud-counter">01 / 02</span>
+        <button type="button" class="hud-btn" id="btn-next" aria-label="Next slide">→</button>
+      </div>
+      <div class="hud-hints">
+        <span><strong>SPACE</strong> NEXT</span>
+        <span><strong>A</strong> AUTO</span>
+        <span><strong>G</strong> GUIDE</span>
+        <span><strong>H</strong> HIDE</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/deck.js"></script>
+  <script>
+    window.AeckitDeck.init({ autoplayMs: 4000, axis: 'horizontal' });
+  </script>
+  <script src="../shared/export-hud.js"></script>
+</body>
+</html>

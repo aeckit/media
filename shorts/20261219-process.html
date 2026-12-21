@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEC Agent Process DAG — aeckit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    /* ========================================================================
+       Single-Stage Continuous Camera DAG Overrides (inherits shared/theme.css)
+       Zero gradients · Zero shadows · Zero rounded corners · Zero opacity fade
+       ======================================================================== */
+
+    .process-safe {
+      gap: 1.6cqh;
+    }
+
+    .process-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9cqh;
+      flex-shrink: 0;
+    }
+
+    /* Masked beat-title swap inside header (zero opacity fade) */
+    .beat-eyebrow-mask {
+      display: block;
+      overflow: hidden;
+      height: 3.4cqw;
+    }
+
+    .beat-eyebrow-text {
+      display: block;
+      transform: translate3d(0, 0, 0);
+      transition: transform 420ms var(--ease);
+    }
+
+    .beat-eyebrow-text.is-swapping {
+      transform: translate3d(0, 115%, 0);
+      transition: none;
+    }
+
+    .process-rule {
+      width: 100%;
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    /* Full-height architectural DAG frame */
+    .dag-frame {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .dag-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: hidden;
+    }
+
+    /* Override non-scaling-stroke so pathLength="100" dash reveals remain exact across camera zoom */
+    .dag-svg path,
+    .dag-svg line,
+    .dag-svg rect,
+    .dag-svg circle,
+    .dag-svg polyline,
+    .dag-svg polygon {
+      vector-effect: none;
+    }
+
+    /* Camera rig — smooth Swiss easing across the 600x840 world canvas */
+    #camera {
+      transform-origin: 0 0;
+      transition: transform 780ms var(--ease);
+      will-change: transform;
+    }
+
+    .no-transition,
+    .no-transition * {
+      transition: none !important;
+    }
+
+    /* Architectural subtle grid inside world canvas */
+    .world-grid line {
+      stroke: #ECECE8;
+      stroke-width: 0.75;
+    }
+
+    /* ========================================================================
+       SVG Stroke-Draw & Masked Fill/Text Primitives (Zero Opacity Fade)
+       ======================================================================== */
+    .edge-line {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 520ms var(--ease) var(--d, 0ms),
+                  stroke 320ms var(--ease);
+    }
+
+    .edge-line--accent {
+      stroke: var(--accent);
+      stroke-width: 1.9;
+    }
+
+    .edge-group.is-shown .edge-line {
+      stroke-dashoffset: 0;
+    }
+
+    .edge-group.is-active-edge .edge-line {
+      stroke: var(--accent);
+      stroke-width: 1.9;
+    }
+
+    .edge-group.is-muted-edge .edge-line {
+      stroke: #D1D5DB;
+      stroke-width: 1.25;
+    }
+
+    /* Directional chevron ticks */
+    .edge-tick {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.4;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 220ms var(--ease) var(--d, 360ms),
+                  stroke 320ms var(--ease);
+    }
+
+    .edge-group.is-shown .edge-tick {
+      stroke-dashoffset: 0;
+    }
+
+    .edge-group.is-active-edge .edge-tick {
+      stroke: var(--accent);
+    }
+
+    .edge-group.is-muted-edge .edge-tick {
+      stroke: #D1D5DB;
+    }
+
+    /* Orthogonal square junction nodes */
+    .junction-box {
+      fill: var(--bg);
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      transition: transform 240ms var(--ease) var(--d, 260ms),
+                  stroke 320ms var(--ease);
+    }
+
+    .edge-group.is-shown .junction-box {
+      transform: scale(1);
+    }
+
+    .edge-group.is-active-edge .junction-box {
+      stroke: var(--accent);
+    }
+
+    .edge-group.is-muted-edge .junction-box {
+      stroke: #D1D5DB;
+    }
+
+    /* Node containers: clipped wipe + sequential border stroke-draw */
+    .node-fill {
+      fill: var(--bg);
+      transform-box: fill-box;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 340ms var(--ease) var(--d, 120ms),
+                  fill 320ms var(--ease);
+    }
+
+    .node-group.is-shown .node-fill {
+      transform: scaleY(1);
+    }
+
+    .node-group.is-selected .node-fill {
+      fill: #EDF5F4;
+    }
+
+    .node-border {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 460ms var(--ease) var(--d, 100ms),
+                  stroke 320ms var(--ease),
+                  stroke-width 320ms var(--ease);
+    }
+
+    .node-group.is-shown .node-border {
+      stroke-dashoffset: 0;
+    }
+
+    .node-group.is-active-node .node-border {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+
+    .node-group.is-selected .node-border {
+      stroke: var(--accent);
+      stroke-width: 2.25;
+    }
+
+    .node-group.is-muted-node .node-border {
+      stroke: #D1D5DB;
+      stroke-width: 1.25;
+    }
+
+    /* Accent left bar on active/selected nodes */
+    .node-bar {
+      fill: var(--ink);
+      transform-box: fill-box;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 340ms var(--ease) var(--d, 220ms),
+                  fill 320ms var(--ease);
+    }
+
+    .node-group.is-shown .node-bar {
+      transform: scaleY(1);
+    }
+
+    .node-group.is-active-node .node-bar,
+    .node-group.is-selected .node-bar {
+      fill: var(--accent);
+    }
+
+    .node-group.is-muted-node .node-bar {
+      fill: #D1D5DB;
+    }
+
+    /* Masked node text (zero opacity fade) */
+    .node-text {
+      transform: translateY(32px);
+      transition: transform 420ms var(--ease) var(--d, 200ms),
+                  fill 320ms var(--ease);
+    }
+
+    .node-group.is-shown .node-text {
+      transform: translateY(0);
+    }
+
+    .node-group.is-muted-node .node-text {
+      fill: #9CA3AF;
+    }
+
+    .node-group.is-active-node .node-idx,
+    .node-group.is-selected .node-idx {
+      fill: var(--accent);
+    }
+
+    /* Inner wireframe / icon strokes */
+    .node-glyph {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.15;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 420ms var(--ease) var(--d, 240ms),
+                  stroke 320ms var(--ease);
+    }
+
+    .node-group.is-shown .node-glyph {
+      stroke-dashoffset: 0;
+    }
+
+    .node-group.is-active-node .node-glyph,
+    .node-group.is-selected .node-glyph {
+      stroke: var(--accent);
+    }
+
+    /* ========================================================================
+       Beat 01 -> 02: Raw Mock Address & JSON Card Condensation
+       ======================================================================== */
+    #json-intro-inner {
+      transform-origin: 165px 157px;
+      transform: scale(1);
+      transition: transform 420ms var(--ease);
+    }
+
+    #json-intro.is-collapsed #json-intro-inner {
+      transform: scale(0);
+    }
+
+    .json-stroke {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.4;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 440ms var(--ease) var(--d, 0ms);
+    }
+
+    .json-stroke--accent {
+      stroke: var(--accent);
+      stroke-width: 1.6;
+    }
+
+    #json-intro.is-open .json-stroke {
+      stroke-dashoffset: 0;
+    }
+
+    .json-fill {
+      fill: var(--bg);
+      transform-box: fill-box;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 360ms var(--ease) var(--d, 0ms);
+    }
+
+    #json-intro.is-open .json-fill {
+      transform: scaleY(1);
+    }
+
+    .json-line {
+      transform: translateY(26px);
+      transition: transform 400ms var(--ease) var(--d, 0ms);
+    }
+
+    #json-intro.is-open .json-line {
+      transform: translateY(0);
+    }
+
+    /* ========================================================================
+       Ephemeral Side Callouts (Slide in alongside active node, retract next beat)
+       Uses static SVG clipPaths + inner group transforms (zero opacity fade)
+       ======================================================================== */
+    .callout-leader {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.25;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 240ms var(--ease) 0ms;
+    }
+
+    .callout-group.is-callout-active .callout-leader {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 320ms var(--ease) 220ms;
+    }
+
+    .callout-card {
+      transform: translateX(-180px);
+      transition: transform 240ms var(--ease) 0ms;
+    }
+
+    .callout-group--vertical .callout-card {
+      transform: translateY(-34px);
+    }
+
+    .callout-group--up .callout-card {
+      transform: translateY(30px);
+    }
+
+    .callout-group.is-callout-active .callout-card {
+      transform: translate(0, 0);
+      transition: transform 380ms var(--ease) 280ms;
+    }
+
+    /* ========================================================================
+       Deterministic Compilation Progress Bars & Selection Checkmarks
+       ======================================================================== */
+    .select-check {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 360ms var(--ease) 180ms;
+    }
+
+    .node-group.is-selected .select-check {
+      stroke-dashoffset: 0;
+    }
+
+    .select-badge-inner {
+      transform: translateY(18px);
+      transition: transform 320ms var(--ease) 140ms;
+    }
+
+    .node-group.is-selected .select-badge-inner {
+      transform: translateY(0);
+    }
+
+    .compile-track {
+      fill: #E5E7EB;
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 320ms var(--ease) 380ms;
+    }
+
+    .node-group.is-shown .compile-track {
+      transform: scaleX(1);
+    }
+
+    .compile-fill {
+      fill: var(--accent);
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 1100ms var(--ease) 520ms;
+    }
+
+    .node-group.is-compiling .compile-fill {
+      transform: scaleX(1);
+    }
+
+    .compile-check {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.85;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 320ms var(--ease) 1480ms;
+    }
+
+    .node-group.is-compiling .compile-check {
+      stroke-dashoffset: 0;
+    }
+
+    @keyframes compileRunCycle {
+      0%, 18%   { transform: translateY(16px); }
+      30%, 76%  { transform: translateY(0); }
+      90%, 100% { transform: translateY(-16px); }
+    }
+
+    .compile-status-run {
+      transform: translateY(16px);
+    }
+
+    .node-group.is-compiling .compile-status-run {
+      animation: compileRunCycle 1750ms var(--ease) forwards;
+    }
+
+    .compile-status-done {
+      transform: translateY(16px);
+      transition: transform 320ms var(--ease) 1460ms;
+    }
+
+    .node-group.is-compiling .compile-status-done {
+      transform: translateY(0);
+    }
+
+    /* Junction deterministic pill */
+    .det-pill-inner {
+      transform: translateY(22px);
+      transition: transform 360ms var(--ease) 240ms;
+    }
+
+    .edge-group.is-shown .det-pill-inner {
+      transform: translateY(0);
+    }
+
+    /* Footer caption strip inside safe zone */
+    .process-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2cqw;
+      flex-shrink: 0;
+      padding-top: 0.4cqh;
+    }
+
+    .footer-tag {
+      font-family: var(--font-mono);
+      font-size: 2.15cqw;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .footer-tag strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .footer-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage stage--9x16" id="stage" aria-label="AEC Agent Engineering Workflow Animation">
+      <!-- Top 3px Progress Bar -->
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <section class="slide is-active" id="process-slide">
+        <div class="safe-zone process-safe">
+          <!-- Editorial Header -->
+          <header class="process-header">
+            <div class="meta-row">
+              <span class="beat-eyebrow-mask">
+                <span class="beat-eyebrow-text eyebrow" id="beat-eyebrow">01 // ROOT SOURCE</span>
+              </span>
+              <span class="slide-num" id="beat-num">01 / 14</span>
+            </div>
+            <div class="process-rule"></div>
+          </header>
+
+          <!-- Continuous Camera Architectural DAG Stage -->
+          <div class="dag-frame" id="dag-frame">
+            <svg class="dag-svg" id="dag-svg" viewBox="0 0 600 840" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Beat 02 -> 03 JSON Collapse Clip (positioned directly below Root) -->
+                <clipPath id="clip-json-collapse">
+                  <rect id="json-intro-clip-rect" x="30" y="128" width="270" height="215" />
+                </clipPath>
+                <clipPath id="clip-raw-hdr"><rect x="52" y="140" width="226" height="14" /></clipPath>
+                <clipPath id="clip-raw-val"><rect x="52" y="158" width="226" height="20" /></clipPath>
+                <clipPath id="clip-json-hdr"><rect x="52" y="208" width="226" height="14" /></clipPath>
+                <clipPath id="clip-json-l1"><rect x="52" y="228" width="226" height="16" /></clipPath>
+                <clipPath id="clip-json-l2"><rect x="52" y="247" width="226" height="16" /></clipPath>
+                <clipPath id="clip-json-l3"><rect x="52" y="266" width="226" height="16" /></clipPath>
+                <clipPath id="clip-json-l4"><rect x="52" y="285" width="226" height="16" /></clipPath>
+                <clipPath id="clip-json-l5"><rect x="52" y="304" width="226" height="16" /></clipPath>
+
+                <!-- Node Text Clip Bands (Zero Opacity Fade) -->
+                <clipPath id="clip-root-t1"><rect x="224" y="47" width="194" height="14" /></clipPath>
+                <clipPath id="clip-root-t2"><rect x="224" y="61" width="194" height="28" /></clipPath>
+
+                <clipPath id="clip-addr-t1"><rect x="100" y="139" width="134" height="14" /></clipPath>
+                <clipPath id="clip-addr-t2"><rect x="100" y="154" width="134" height="20" /></clipPath>
+
+                <clipPath id="clip-geom-t1"><rect x="376" y="139" width="142" height="14" /></clipPath>
+                <clipPath id="clip-geom-t2"><rect x="376" y="154" width="142" height="20" /></clipPath>
+
+                <clipPath id="clip-coord-t1"><rect x="100" y="229" width="134" height="14" /></clipPath>
+                <clipPath id="clip-coord-t2"><rect x="100" y="244" width="134" height="20" /></clipPath>
+
+                <clipPath id="clip-plates-t1"><rect x="366" y="228" width="160" height="13" /></clipPath>
+                <clipPath id="clip-plates-t2"><rect x="366" y="241" width="160" height="28" /></clipPath>
+
+                <clipPath id="clip-wind-t1"><rect x="44" y="321" width="110" height="13" /></clipPath>
+                <clipPath id="clip-wind-t2"><rect x="44" y="335" width="110" height="26" /></clipPath>
+
+                <clipPath id="clip-seis-t1"><rect x="178" y="321" width="110" height="13" /></clipPath>
+                <clipPath id="clip-seis-t2"><rect x="178" y="335" width="110" height="26" /></clipPath>
+
+                <clipPath id="clip-cols-t1"><rect x="366" y="321" width="160" height="13" /></clipPath>
+                <clipPath id="clip-cols-t2"><rect x="366" y="334" width="160" height="27" /></clipPath>
+
+                <clipPath id="clip-lat-t1"><rect x="92" y="440" width="148" height="14" /></clipPath>
+                <clipPath id="clip-lat-t2"><rect x="92" y="456" width="148" height="22" /></clipPath>
+
+                <clipPath id="clip-grav-t1"><rect x="372" y="440" width="148" height="14" /></clipPath>
+                <clipPath id="clip-grav-t2"><rect x="372" y="456" width="148" height="22" /></clipPath>
+
+                <clipPath id="clip-res-t1"><rect x="220" y="537" width="162" height="14" /></clipPath>
+                <clipPath id="clip-res-t2"><rect x="220" y="553" width="162" height="20" /></clipPath>
+
+                <clipPath id="clip-optA-t1"><rect x="72" y="631" width="120" height="14" /></clipPath>
+                <clipPath id="clip-optA-t2"><rect x="72" y="647" width="120" height="20" /></clipPath>
+                <clipPath id="clip-optB-t1"><rect x="240" y="631" width="120" height="14" /></clipPath>
+                <clipPath id="clip-optB-t2"><rect x="240" y="647" width="120" height="20" /></clipPath>
+                <clipPath id="clip-optC-t1"><rect x="408" y="631" width="120" height="14" /></clipPath>
+                <clipPath id="clip-optC-t2"><rect x="408" y="647" width="120" height="20" /></clipPath>
+                <clipPath id="clip-optB-badge"><rect x="302" y="631" width="60" height="14" /></clipPath>
+
+                <clipPath id="clip-det-pill"><rect x="234" y="694" width="132" height="20" /></clipPath>
+
+                <clipPath id="clip-dwg-t1"><rect x="86" y="741" width="168" height="14" /></clipPath>
+                <clipPath id="clip-dwg-t2"><rect x="86" y="756" width="144" height="20" /></clipPath>
+                <clipPath id="clip-dwg-st"><rect x="86" y="779" width="168" height="13" /></clipPath>
+
+                <clipPath id="clip-calc-t1"><rect x="346" y="741" width="168" height="14" /></clipPath>
+                <clipPath id="clip-calc-t2"><rect x="346" y="756" width="144" height="20" /></clipPath>
+                <clipPath id="clip-calc-st"><rect x="346" y="779" width="168" height="13" /></clipPath>
+
+                <!-- Static Ephemeral Callout Clips -->
+                <clipPath id="clip-co-addr"><rect x="258" y="138" width="144" height="36" /></clipPath>
+                <clipPath id="clip-co-coord"><rect x="258" y="228" width="152" height="36" /></clipPath>
+                <clipPath id="clip-co-wind"><rect x="32" y="376" width="132" height="26" /></clipPath>
+                <clipPath id="clip-co-seis"><rect x="172" y="376" width="124" height="26" /></clipPath>
+                <clipPath id="clip-co-lat"><rect x="266" y="440" width="158" height="36" /></clipPath>
+                <clipPath id="clip-co-root"><rect x="188" y="8" width="224" height="22" /></clipPath>
+                <clipPath id="clip-co-geom"><rect x="358" y="191" width="174" height="24" /></clipPath>
+                <clipPath id="clip-co-plates"><rect x="354" y="282" width="182" height="24" /></clipPath>
+                <clipPath id="clip-co-cols"><rect x="354" y="376" width="182" height="24" /></clipPath>
+                <clipPath id="clip-co-lat2"><rect x="78" y="495" width="174" height="24" /></clipPath>
+                <clipPath id="clip-co-grav"><rect x="364" y="495" width="162" height="24" /></clipPath>
+                <clipPath id="clip-co-res"><rect x="406" y="537" width="148" height="36" /></clipPath>
+                <clipPath id="clip-co-opt"><rect x="190" y="688" width="220" height="24" /></clipPath>
+                <clipPath id="clip-co-dwg"><rect x="88" y="806" width="164" height="24" /></clipPath>
+                <clipPath id="clip-co-calc"><rect x="348" y="806" width="164" height="24" /></clipPath>
+              </defs>
+
+              <!-- MASTER CAMERA RIG -->
+              <g id="camera">
+                <!-- Subtle Swiss Drafting Reference Grid -->
+                <g class="world-grid" aria-hidden="true">
+                  <line x1="0" y1="120" x2="600" y2="120" />
+                  <line x1="0" y1="240" x2="600" y2="240" />
+                  <line x1="0" y1="360" x2="600" y2="360" />
+                  <line x1="0" y1="480" x2="600" y2="480" />
+                  <line x1="0" y1="600" x2="600" y2="600" />
+                  <line x1="0" y1="720" x2="600" y2="720" />
+                  <line x1="150" y1="0" x2="150" y2="840" />
+                  <line x1="300" y1="0" x2="300" y2="840" />
+                  <line x1="450" y1="0" x2="450" y2="840" />
+                </g>
+
+                <!-- =========================================================
+                     EDGES LAYER (Strictly Orthogonal Conduits + Junctions)
+                     ========================================================= -->
+
+                <!-- E04: Root -> Address (Beat 2) -->
+                <g class="edge-group" data-appear="2" data-focus="2" data-path-role="selected">
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 240 92 L 240 112 L 165 112 L 165 134" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 340ms;" points="160,127 165,133 170,127" />
+                </g>
+
+                <!-- E01: Address -> Coordinates (Beat 4) -->
+                <g class="edge-group" data-appear="4" data-focus="4" data-path-role="selected">
+                  <line class="edge-line" pathLength="100" style="--d: 40ms;" x1="165" y1="180" x2="165" y2="224" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 340ms;" points="160,217 165,223 170,217" />
+                </g>
+
+                <!-- E02: Coordinates -> Wind & Seismic in Parallel (Beat 5) -->
+                <g class="edge-group" data-appear="5" data-focus="5" data-path-role="selected">
+                  <line class="edge-line" pathLength="100" style="--d: 40ms;" x1="165" y1="270" x2="165" y2="294" />
+                  <path class="edge-line" pathLength="100" style="--d: 140ms;" d="M 165 294 L 98 294 L 98 316" />
+                  <path class="edge-line" pathLength="100" style="--d: 140ms;" d="M 165 294 L 232 294 L 232 316" />
+                  <rect class="junction-box" style="--d: 140ms;" x="161" y="290" width="8" height="8" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 400ms;" points="93,309 98,315 103,309" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 400ms;" points="227,309 232,315 237,309" />
+                </g>
+
+                <!-- E03: Wind & Seismic -> Lateral Analysis (Beat 6) -->
+                <g class="edge-group" data-appear="6" data-focus="6" data-path-role="selected">
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 98 364 L 98 392 L 165 392" />
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 232 364 L 232 392 L 165 392" />
+                  <line class="edge-line" pathLength="100" style="--d: 220ms;" x1="165" y1="392" x2="165" y2="434" />
+                  <rect class="junction-box" style="--d: 200ms;" x="161" y="388" width="8" height="8" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 420ms;" points="160,427 165,433 170,427" />
+                </g>
+
+                <!-- E05: Root -> Extract Geometry (Beat 7) -->
+                <g class="edge-group" data-appear="7" data-focus="7" data-path-role="selected">
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 360 92 L 360 112 L 445 112 L 445 134" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 360ms;" points="440,127 445,133 450,127" />
+                </g>
+
+                <!-- E06: Extract Geometry -> Identify Roof & Floor Plates (Beat 8) -->
+                <g class="edge-group" data-appear="8" data-focus="8" data-path-role="selected">
+                  <line class="edge-line" pathLength="100" style="--d: 40ms;" x1="445" y1="180" x2="445" y2="223" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 340ms;" points="440,216 445,222 450,216" />
+                </g>
+
+                <!-- E07: Roof & Floor Plates -> Columns & Shear Walls (Beat 9) -->
+                <g class="edge-group" data-appear="9" data-focus="9" data-path-role="selected">
+                  <line class="edge-line" pathLength="100" style="--d: 40ms;" x1="445" y1="271" x2="445" y2="316" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 340ms;" points="440,309 445,315 450,309" />
+                </g>
+
+                <!-- E08: Roof & Floor Plates + Columns & Shear Walls -> Lateral Analysis & Gravity Analysis (Beat 10) -->
+                <g class="edge-group" data-appear="10" data-focus="10" data-path-role="selected">
+                  <!-- Left bus into Lateral Analysis (corridor x=326, zero crossings) -->
+                  <path class="edge-line" pathLength="100" style="--d: 60ms;" d="M 357 247 L 326 247 L 326 412 L 212 412 L 212 434" />
+                  <line class="edge-line" pathLength="100" style="--d: 180ms;" x1="357" y1="340" x2="326" y2="340" />
+                  <rect class="junction-box" style="--d: 260ms;" x="322" y="336" width="8" height="8" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 480ms;" points="207,427 212,433 217,427" />
+
+                  <!-- Right bus into Gravity Analysis (center + outer rail x=562) -->
+                  <line class="edge-line" pathLength="100" style="--d: 120ms;" x1="445" y1="364" x2="445" y2="434" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 400ms;" points="440,427 445,433 450,427" />
+
+                  <path class="edge-line" pathLength="100" style="--d: 100ms;" d="M 533 247 L 562 247 L 562 404 L 492 404 L 492 434" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 480ms;" points="487,427 492,433 497,427" />
+                </g>
+
+                <!-- E09: Lateral + Gravity -> Resolution (Beat 11) -->
+                <g class="edge-group" data-appear="11" data-focus="11" data-path-role="selected">
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 165 484 L 165 508 L 300 508" />
+                  <path class="edge-line" pathLength="100" style="--d: 40ms;" d="M 445 484 L 445 508 L 300 508" />
+                  <line class="edge-line" pathLength="100" style="--d: 240ms;" x1="300" y1="508" x2="300" y2="532" />
+                  <rect class="junction-box" style="--d: 220ms;" x="296" y="504" width="8" height="8" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 440ms;" points="295,525 300,531 305,525" />
+                </g>
+
+                <!-- E10a: Resolution -> Variation 01 (left, muted on Beat 13) -->
+                <g class="edge-group" data-appear="12" data-focus="12" data-mute-on="13">
+                  <path class="edge-line" pathLength="100" style="--d: 120ms;" d="M 300 602 L 132 602 L 132 626" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 380ms;" points="127,619 132,625 137,619" />
+                </g>
+
+                <!-- E10c: Resolution -> Variation 03 (right, muted on Beat 13) -->
+                <g class="edge-group" data-appear="12" data-focus="12" data-mute-on="13">
+                  <path class="edge-line" pathLength="100" style="--d: 120ms;" d="M 300 602 L 468 602 L 468 626" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 380ms;" points="463,619 468,625 473,619" />
+                </g>
+
+                <!-- E10b: Resolution -> Variation 02 (center, selected path) -->
+                <g class="edge-group" data-appear="12" data-focus="12,13,14" data-path-role="selected">
+                  <line class="edge-line" pathLength="100" style="--d: 40ms;" x1="300" y1="578" x2="300" y2="626" />
+                  <rect class="junction-box" style="--d: 120ms;" x="296" y="598" width="8" height="8" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 380ms;" points="295,619 300,625 305,619" />
+                </g>
+
+                <!-- E11: Selected Variation 02 -> Drawings & Calculations (Beat 13) -->
+                <g class="edge-group" data-appear="13" data-focus="13,14" data-path-role="selected">
+                  <line class="edge-line edge-line--accent" pathLength="100" style="--d: 180ms;" x1="300" y1="674" x2="300" y2="704" />
+                  <path class="edge-line edge-line--accent" pathLength="100" style="--d: 280ms;" d="M 300 704 L 170 704 L 170 736" />
+                  <path class="edge-line edge-line--accent" pathLength="100" style="--d: 280ms;" d="M 300 704 L 430 704 L 430 736" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 520ms;" points="165,729 170,735 175,729" />
+                  <polyline class="edge-tick" pathLength="100" style="--d: 520ms;" points="425,729 430,735 435,729" />
+
+                  <!-- Inline Deterministic Badge centered on junction -->
+                  <g clip-path="url(#clip-det-pill)">
+                    <g class="det-pill-inner">
+                      <rect x="236" y="695" width="128" height="18" fill="#0F766E" />
+                      <text class="svg-mono" x="300" y="707.5" text-anchor="middle" fill="#F8F8F6" font-size="8.5" font-weight="600" letter-spacing="0.1em">DETERMINISTIC</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- =========================================================
+                     NODES LAYER
+                     ========================================================= -->
+
+                <!-- N-ROOT: Architectural Schematic Drawings (Beat 1) -->
+                <g class="node-group" id="node-root" data-appear="1" data-focus="1">
+                  <rect class="node-fill" style="--d: 60ms;" x="175" y="40" width="250" height="52" />
+                  <rect class="node-border" pathLength="100" style="--d: 40ms;" x="175" y="40" width="250" height="52" />
+                  <rect class="node-bar" style="--d: 140ms;" x="175" y="40" width="3.5" height="52" />
+                  <!-- Mini Schematic Plan Icon -->
+                  <rect class="node-glyph" pathLength="100" style="--d: 180ms;" x="188" y="51" width="26" height="28" />
+                  <line class="node-glyph" pathLength="100" style="--d: 240ms;" x1="201" y1="51" x2="201" y2="79" />
+                  <line class="node-glyph" pathLength="100" style="--d: 270ms;" x1="188" y1="65" x2="201" y2="65" />
+                  <g clip-path="url(#clip-root-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 160ms;" x="226" y="57" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.1em">ROOT // INPUT</text>
+                  </g>
+                  <g clip-path="url(#clip-root-t2)">
+                    <text class="node-text svg-display" style="--d: 210ms;" x="226" y="73" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Architectural Schematic</text>
+                    <text class="node-text svg-display" style="--d: 240ms;" x="226" y="84.5" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Drawings</text>
+                  </g>
+                </g>
+
+                <!-- N-ADDR: Project Address (Beat 3) -->
+                <g class="node-group" id="node-addr" data-appear="3" data-focus="3">
+                  <rect class="node-fill" style="--d: 120ms;" x="91" y="134" width="148" height="46" />
+                  <rect class="node-border" pathLength="100" style="--d: 100ms;" x="91" y="134" width="148" height="46" />
+                  <rect class="node-bar" style="--d: 200ms;" x="91" y="134" width="3.5" height="46" />
+                  <g clip-path="url(#clip-addr-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 220ms;" x="103" y="150" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">N-01 // JSON</text>
+                  </g>
+                  <g clip-path="url(#clip-addr-t2)">
+                    <text class="node-text svg-display" style="--d: 270ms;" x="103" y="169" fill="#1A1A1A" font-size="13" font-weight="700" letter-spacing="-0.02em">Project Address</text>
+                  </g>
+                </g>
+
+                <!-- N-GEOM: Extract Geometry (Beat 7) -->
+                <g class="node-group" id="node-geom" data-appear="7" data-focus="7">
+                  <rect class="node-fill" style="--d: 180ms;" x="367" y="134" width="156" height="46" />
+                  <rect class="node-border" pathLength="100" style="--d: 160ms;" x="367" y="134" width="156" height="46" />
+                  <rect class="node-bar" style="--d: 240ms;" x="367" y="134" width="3.5" height="46" />
+                  <g clip-path="url(#clip-geom-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 240ms;" x="379" y="150" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">G-01 // PARSE</text>
+                  </g>
+                  <g clip-path="url(#clip-geom-t2)">
+                    <text class="node-text svg-display" style="--d: 290ms;" x="379" y="169" fill="#1A1A1A" font-size="13" font-weight="700" letter-spacing="-0.02em">Extract Geometry</text>
+                  </g>
+                </g>
+
+                <!-- N-COORD: Coordinates (Beat 4) -->
+                <g class="node-group" id="node-coord" data-appear="4" data-focus="4">
+                  <rect class="node-fill" style="--d: 180ms;" x="91" y="224" width="148" height="46" />
+                  <rect class="node-border" pathLength="100" style="--d: 160ms;" x="91" y="224" width="148" height="46" />
+                  <rect class="node-bar" style="--d: 240ms;" x="91" y="224" width="3.5" height="46" />
+                  <g clip-path="url(#clip-coord-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 240ms;" x="103" y="240" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">N-02 // SITE</text>
+                  </g>
+                  <g clip-path="url(#clip-coord-t2)">
+                    <text class="node-text svg-display" style="--d: 290ms;" x="103" y="259" fill="#1A1A1A" font-size="13" font-weight="700" letter-spacing="-0.02em">Coordinates</text>
+                  </g>
+                </g>
+
+                <!-- N-PLATES: Identify Roof & Floor Plates (Beat 8) -->
+                <g class="node-group" id="node-plates" data-appear="8" data-focus="8">
+                  <rect class="node-fill" style="--d: 180ms;" x="357" y="223" width="176" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 160ms;" x="357" y="223" width="176" height="48" />
+                  <rect class="node-bar" style="--d: 240ms;" x="357" y="223" width="3.5" height="48" />
+                  <g clip-path="url(#clip-plates-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 240ms;" x="369" y="237" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.09em">G-02 // DIAPHRAGMS</text>
+                  </g>
+                  <g clip-path="url(#clip-plates-t2)">
+                    <text class="node-text svg-display" style="--d: 280ms;" x="369" y="251.5" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Identify Roof &amp;</text>
+                    <text class="node-text svg-display" style="--d: 310ms;" x="369" y="263.5" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Floor Plates</text>
+                  </g>
+                </g>
+
+                <!-- N-WIND: Wind Load Criteria (Beat 5) -->
+                <g class="node-group" id="node-wind" data-appear="5" data-focus="5">
+                  <rect class="node-fill" style="--d: 200ms;" x="37" y="316" width="122" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 180ms;" x="37" y="316" width="122" height="48" />
+                  <rect class="node-bar" style="--d: 260ms;" x="37" y="316" width="3.5" height="48" />
+                  <g clip-path="url(#clip-wind-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 260ms;" x="47" y="330" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.08em">N-03A // WIND</text>
+                  </g>
+                  <g clip-path="url(#clip-wind-t2)">
+                    <text class="node-text svg-display" style="--d: 300ms;" x="47" y="344.5" fill="#1A1A1A" font-size="11" font-weight="700" letter-spacing="-0.02em">Wind Load</text>
+                    <text class="node-text svg-display" style="--d: 330ms;" x="47" y="356.5" fill="#1A1A1A" font-size="11" font-weight="700" letter-spacing="-0.02em">Criteria</text>
+                  </g>
+                </g>
+
+                <!-- N-SEIS: Seismic Load Criteria (Beat 5) -->
+                <g class="node-group" id="node-seis" data-appear="5" data-focus="5">
+                  <rect class="node-fill" style="--d: 200ms;" x="171" y="316" width="122" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 180ms;" x="171" y="316" width="122" height="48" />
+                  <rect class="node-bar" style="--d: 260ms;" x="171" y="316" width="3.5" height="48" />
+                  <g clip-path="url(#clip-seis-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 260ms;" x="181" y="330" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.08em">N-03B // SEISMIC</text>
+                  </g>
+                  <g clip-path="url(#clip-seis-t2)">
+                    <text class="node-text svg-display" style="--d: 300ms;" x="181" y="344.5" fill="#1A1A1A" font-size="11" font-weight="700" letter-spacing="-0.02em">Seismic Load</text>
+                    <text class="node-text svg-display" style="--d: 330ms;" x="181" y="356.5" fill="#1A1A1A" font-size="11" font-weight="700" letter-spacing="-0.02em">Criteria</text>
+                  </g>
+                </g>
+
+                <!-- N-COLS: Identify Columns & Shear Walls (Beat 9) -->
+                <g class="node-group" id="node-cols" data-appear="9" data-focus="9">
+                  <rect class="node-fill" style="--d: 180ms;" x="357" y="316" width="176" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 160ms;" x="357" y="316" width="176" height="48" />
+                  <rect class="node-bar" style="--d: 240ms;" x="357" y="316" width="3.5" height="48" />
+                  <g clip-path="url(#clip-cols-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 240ms;" x="369" y="330" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.09em">G-03 // VERTICALS</text>
+                  </g>
+                  <g clip-path="url(#clip-cols-t2)">
+                    <text class="node-text svg-display" style="--d: 280ms;" x="369" y="344.5" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Identify Columns</text>
+                    <text class="node-text svg-display" style="--d: 310ms;" x="369" y="356.5" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">&amp; Shear Walls</text>
+                  </g>
+                </g>
+
+                <!-- N-LAT: Lateral Analysis (Beat 6, re-focused on Beat 10) -->
+                <g class="node-group" id="node-lat" data-appear="6" data-focus="6,10">
+                  <rect class="node-fill" style="--d: 220ms;" x="83" y="434" width="164" height="50" />
+                  <rect class="node-border" pathLength="100" style="--d: 200ms;" x="83" y="434" width="164" height="50" />
+                  <rect class="node-bar" style="--d: 280ms;" x="83" y="434" width="3.5" height="50" />
+                  <g clip-path="url(#clip-lat-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 280ms;" x="96" y="451" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">A-01 // SOLVER</text>
+                  </g>
+                  <g clip-path="url(#clip-lat-t2)">
+                    <text class="node-text svg-display" style="--d: 330ms;" x="96" y="471" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">Lateral Analysis</text>
+                  </g>
+                </g>
+
+                <!-- N-GRAV: Gravity Analysis (Beat 10, same level as Lateral) -->
+                <g class="node-group" id="node-grav" data-appear="10" data-focus="10">
+                  <rect class="node-fill" style="--d: 240ms;" x="363" y="434" width="164" height="50" />
+                  <rect class="node-border" pathLength="100" style="--d: 220ms;" x="363" y="434" width="164" height="50" />
+                  <rect class="node-bar" style="--d: 300ms;" x="363" y="434" width="3.5" height="50" />
+                  <g clip-path="url(#clip-grav-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 300ms;" x="376" y="451" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">A-02 // SOLVER</text>
+                  </g>
+                  <g clip-path="url(#clip-grav-t2)">
+                    <text class="node-text svg-display" style="--d: 350ms;" x="376" y="471" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">Gravity Analysis</text>
+                  </g>
+                </g>
+
+                <!-- N-RES: Resolution (Beat 11) -->
+                <g class="node-group" id="node-res" data-appear="11" data-focus="11">
+                  <rect class="node-fill" style="--d: 220ms;" x="210" y="532" width="180" height="46" />
+                  <rect class="node-border" pathLength="100" style="--d: 200ms;" x="210" y="532" width="180" height="46" />
+                  <rect class="node-bar" style="--d: 280ms;" x="210" y="532" width="3.5" height="46" />
+                  <g clip-path="url(#clip-res-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 280ms;" x="223" y="548" fill="#6B7280" font-size="8" font-weight="600" letter-spacing="0.09em">R-01 // RECONCILE</text>
+                  </g>
+                  <g clip-path="url(#clip-res-t2)">
+                    <text class="node-text svg-display" style="--d: 330ms;" x="223" y="567" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">Resolution</text>
+                  </g>
+                </g>
+
+                <!-- N-OPT-A: Optimized Variation 01 (Beat 12, muted on Beat 13) -->
+                <g class="node-group" id="node-opt-a" data-appear="12" data-focus="12" data-mute-on="13">
+                  <rect class="node-fill" style="--d: 200ms;" x="64" y="626" width="136" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 180ms;" x="64" y="626" width="136" height="48" />
+                  <rect class="node-bar" style="--d: 260ms;" x="64" y="626" width="3.5" height="48" />
+                  <g clip-path="url(#clip-optA-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 260ms;" x="75" y="641" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.08em">OPT-01</text>
+                  </g>
+                  <g clip-path="url(#clip-optA-t2)">
+                    <text class="node-text svg-display" style="--d: 310ms;" x="75" y="660" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Optimized Var A</text>
+                  </g>
+                </g>
+
+                <!-- N-OPT-B: Optimized Variation 02 (Beat 12, SELECTED on Beat 13+) -->
+                <g class="node-group" id="node-opt-b" data-appear="12" data-focus="12" data-select-on="13">
+                  <rect class="node-fill" style="--d: 200ms;" x="232" y="626" width="136" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 180ms;" x="232" y="626" width="136" height="48" />
+                  <rect class="node-bar" style="--d: 260ms;" x="232" y="626" width="3.5" height="48" />
+                  <g clip-path="url(#clip-optB-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 260ms;" x="243" y="641" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.08em">OPT-02</text>
+                  </g>
+                  <g clip-path="url(#clip-optB-badge)">
+                    <g class="select-badge-inner">
+                      <rect x="304" y="632" width="56" height="12" fill="#0F766E" />
+                      <text class="svg-mono" x="332" y="640.5" text-anchor="middle" fill="#F8F8F6" font-size="6.8" font-weight="600" letter-spacing="0.08em">SELECTED</text>
+                    </g>
+                  </g>
+                  <g clip-path="url(#clip-optB-t2)">
+                    <text class="node-text svg-display" style="--d: 310ms;" x="243" y="660" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Optimized Var B</text>
+                  </g>
+                  <polyline class="select-check" pathLength="100" points="348,656 352,660 360,651" />
+                </g>
+
+                <!-- N-OPT-C: Optimized Variation 03 (Beat 12, muted on Beat 13) -->
+                <g class="node-group" id="node-opt-c" data-appear="12" data-focus="12" data-mute-on="13">
+                  <rect class="node-fill" style="--d: 200ms;" x="400" y="626" width="136" height="48" />
+                  <rect class="node-border" pathLength="100" style="--d: 180ms;" x="400" y="626" width="136" height="48" />
+                  <rect class="node-bar" style="--d: 260ms;" x="400" y="626" width="3.5" height="48" />
+                  <g clip-path="url(#clip-optC-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 260ms;" x="411" y="641" fill="#6B7280" font-size="7.5" font-weight="600" letter-spacing="0.08em">OPT-03</text>
+                  </g>
+                  <g clip-path="url(#clip-optC-t2)">
+                    <text class="node-text svg-display" style="--d: 310ms;" x="411" y="660" fill="#1A1A1A" font-size="11.5" font-weight="700" letter-spacing="-0.02em">Optimized Var C</text>
+                  </g>
+                </g>
+
+                <!-- N-DWG: Drawings Compiling Deterministically (Beat 13) -->
+                <g class="node-group" id="node-dwg" data-appear="13" data-focus="13,14" data-compile-on="13">
+                  <rect class="node-fill" style="--d: 360ms;" x="76" y="736" width="188" height="60" />
+                  <rect class="node-border" pathLength="100" style="--d: 340ms;" x="76" y="736" width="188" height="60" />
+                  <rect class="node-bar" style="--d: 400ms;" x="76" y="736" width="3.5" height="60" />
+                  <g clip-path="url(#clip-dwg-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 400ms;" x="88" y="751" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.09em">OUT-01 // DAC</text>
+                  </g>
+                  <g clip-path="url(#clip-dwg-t2)">
+                    <text class="node-text svg-display" style="--d: 440ms;" x="88" y="769" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">Drawings</text>
+                  </g>
+                  <polyline class="compile-check" pathLength="100" points="239,763 244,768 253,757" />
+                  <!-- Deterministic compilation bar -->
+                  <rect class="compile-track" x="88" y="775" width="164" height="3" />
+                  <rect class="compile-fill" x="88" y="775" width="164" height="3" />
+                  <g clip-path="url(#clip-dwg-st)">
+                    <text class="compile-status-run svg-mono" x="88" y="789" fill="#6B7280" font-size="7.2" font-weight="500" letter-spacing="0.06em">COMPILING DETERMINISTICALLY...</text>
+                    <text class="compile-status-done svg-mono" x="88" y="789" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.06em">COMPILED // PERMIT SET READY</text>
+                  </g>
+                </g>
+
+                <!-- N-CALC: Calculations Compiling Deterministically (Beat 13) -->
+                <g class="node-group" id="node-calc" data-appear="13" data-focus="13,14" data-compile-on="13">
+                  <rect class="node-fill" style="--d: 360ms;" x="336" y="736" width="188" height="60" />
+                  <rect class="node-border" pathLength="100" style="--d: 340ms;" x="336" y="736" width="188" height="60" />
+                  <rect class="node-bar" style="--d: 400ms;" x="336" y="736" width="3.5" height="60" />
+                  <g clip-path="url(#clip-calc-t1)">
+                    <text class="node-text node-idx svg-mono" style="--d: 400ms;" x="348" y="751" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.09em">OUT-02 // AECLIB</text>
+                  </g>
+                  <g clip-path="url(#clip-calc-t2)">
+                    <text class="node-text svg-display" style="--d: 440ms;" x="348" y="769" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">Calculations</text>
+                  </g>
+                  <polyline class="compile-check" pathLength="100" points="499,763 504,768 513,757" />
+                  <!-- Deterministic compilation bar -->
+                  <rect class="compile-track" x="348" y="775" width="164" height="3" />
+                  <rect class="compile-fill" x="348" y="775" width="164" height="3" />
+                  <g clip-path="url(#clip-calc-st)">
+                    <text class="compile-status-run svg-mono" x="348" y="789" fill="#6B7280" font-size="7.2" font-weight="500" letter-spacing="0.06em">COMPILING DETERMINISTICALLY...</text>
+                    <text class="compile-status-done svg-mono" x="348" y="789" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.06em">COMPILED // CALC PKG READY</text>
+                  </g>
+                </g>
+
+                <!-- =========================================================
+                     BEAT 02 -> 03 OVERLAY: Mock Address -> project.json
+                     Sits directly below Root -> Address edge, condenses into N-ADDR
+                     ========================================================= -->
+                <g id="json-intro" clip-path="url(#clip-json-collapse)">
+                  <g id="json-intro-inner">
+                    <!-- Raw Mock Address Card -->
+                    <rect class="json-fill" style="--d: 260ms;" x="44" y="134" width="242" height="50" />
+                    <rect class="json-stroke" pathLength="100" style="--d: 240ms;" x="44" y="134" width="242" height="50" />
+                    <rect class="json-fill" style="--d: 300ms; fill: #0F766E;" x="44" y="134" width="3.5" height="50" />
+                    <g clip-path="url(#clip-raw-hdr)">
+                      <text class="json-line svg-mono" style="--d: 340ms;" x="56" y="150" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.1em">PROJECT ADDRESS // RAW</text>
+                    </g>
+                    <g clip-path="url(#clip-raw-val)">
+                      <text class="json-line svg-display" style="--d: 420ms;" x="56" y="172" fill="#1A1A1A" font-size="13.5" font-weight="700" letter-spacing="-0.02em">123 Main St, Anytown, CA</text>
+                    </g>
+
+                    <!-- Connector Raw -> JSON -->
+                    <line class="json-stroke json-stroke--accent" pathLength="100" style="--d: 700ms;" x1="165" y1="184" x2="165" y2="204" />
+                    <polyline class="json-stroke json-stroke--accent" pathLength="100" style="--d: 820ms;" points="160,198 165,203 170,198" />
+
+                    <!-- Structured project.json Card -->
+                    <rect class="json-fill" style="--d: 840ms; fill: #F2F2EE;" x="44" y="204" width="242" height="126" />
+                    <rect class="json-stroke json-stroke--accent" pathLength="100" style="--d: 820ms;" x="44" y="204" width="242" height="126" />
+                    <line class="json-stroke" pathLength="100" style="--d: 920ms; stroke: #D1D5DB; stroke-width: 1;" x1="44" y1="225" x2="286" y2="225" />
+
+                    <g clip-path="url(#clip-json-hdr)">
+                      <text class="json-line svg-mono" style="--d: 940ms;" x="56" y="218" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.1em">PROJECT.JSON // STRUCTURED</text>
+                    </g>
+                    <g clip-path="url(#clip-json-l1)">
+                      <text class="json-line svg-mono" style="--d: 1040ms;" x="56" y="240" fill="#6B7280" font-size="10.5">{</text>
+                    </g>
+                    <g clip-path="url(#clip-json-l2)">
+                      <text class="json-line svg-mono" style="--d: 1140ms;" x="68" y="259" fill="#0F766E" font-size="10.5" font-weight="600">"street"<tspan fill="#6B7280" font-weight="400">: </tspan><tspan fill="#1A1A1A" font-weight="500">"123 Main St"</tspan><tspan fill="#6B7280">,</tspan></text>
+                    </g>
+                    <g clip-path="url(#clip-json-l3)">
+                      <text class="json-line svg-mono" style="--d: 1240ms;" x="68" y="278" fill="#0F766E" font-size="10.5" font-weight="600">"city"<tspan fill="#6B7280" font-weight="400">:   </tspan><tspan fill="#1A1A1A" font-weight="500">"Anytown"</tspan><tspan fill="#6B7280">,</tspan></text>
+                    </g>
+                    <g clip-path="url(#clip-json-l4)">
+                      <text class="json-line svg-mono" style="--d: 1340ms;" x="68" y="297" fill="#0F766E" font-size="10.5" font-weight="600">"state"<tspan fill="#6B7280" font-weight="400">:  </tspan><tspan fill="#1A1A1A" font-weight="500">"CA"</tspan></text>
+                    </g>
+                    <g clip-path="url(#clip-json-l5)">
+                      <text class="json-line svg-mono" style="--d: 1440ms;" x="56" y="316" fill="#6B7280" font-size="10.5">}</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- =========================================================
+                     EPHEMERAL SIDE CALLOUTS LAYER
+                     Appear alongside active node, retract on next beat
+                     ========================================================= -->
+
+                <!-- Beat 01 Callout: above Root Schematic Drawings -->
+                <g class="callout-group callout-group--up" data-callout="1">
+                  <line class="callout-leader" pathLength="100" x1="300" y1="40" x2="300" y2="30" />
+                  <g clip-path="url(#clip-co-root)">
+                    <g class="callout-card">
+                      <rect x="189" y="9" width="222" height="20" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="300" y="22" text-anchor="middle" fill="#0F766E" font-size="7.8" font-weight="600" letter-spacing="0.08em">ROOT SOURCE // PLANS &amp; SCOPE</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 03 Callout: alongside Address -->
+                <g class="callout-group" data-callout="3">
+                  <line class="callout-leader" pathLength="100" x1="239" y1="157" x2="258" y2="157" />
+                  <g clip-path="url(#clip-co-addr)">
+                    <g class="callout-card">
+                      <rect x="259" y="139" width="140" height="34" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="267" y="152" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.08em">DATA // NORMALIZED</text>
+                      <text class="svg-mono" x="267" y="165" fill="#1A1A1A" font-size="8">street · city · state</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 04 Callout: alongside Coordinates -->
+                <g class="callout-group" data-callout="4">
+                  <line class="callout-leader" pathLength="100" x1="239" y1="247" x2="258" y2="247" />
+                  <g clip-path="url(#clip-co-coord)">
+                    <g class="callout-card">
+                      <rect x="259" y="229" width="148" height="34" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="267" y="242" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.08em">GEOCODE // LOOKUP</text>
+                      <text class="svg-mono" x="267" y="255" fill="#1A1A1A" font-size="8">38.5816°N, 121.4944°W</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 05 Callouts: alongside Wind & Seismic (parallel) -->
+                <g class="callout-group callout-group--vertical" data-callout="5">
+                  <line class="callout-leader" pathLength="100" x1="98" y1="364" x2="98" y2="376" />
+                  <g clip-path="url(#clip-co-wind)">
+                    <g class="callout-card">
+                      <rect x="33" y="377" width="130" height="24" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="98" y="392" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">ASCE 7 · V = 115 MPH</text>
+                    </g>
+                  </g>
+                </g>
+                <g class="callout-group callout-group--vertical" data-callout="5">
+                  <line class="callout-leader" pathLength="100" x1="232" y1="364" x2="232" y2="376" />
+                  <g clip-path="url(#clip-co-seis)">
+                    <g class="callout-card">
+                      <rect x="173" y="377" width="122" height="24" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="234" y="392" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">ASCE 7 · SDC D</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 06 Callout: alongside Lateral Analysis -->
+                <g class="callout-group" data-callout="6">
+                  <line class="callout-leader" pathLength="100" x1="247" y1="459" x2="266" y2="459" />
+                  <g clip-path="url(#clip-co-lat)">
+                    <g class="callout-card">
+                      <rect x="267" y="441" width="154" height="34" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="275" y="454" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.08em">LATERAL // PRESSURES</text>
+                      <text class="svg-mono" x="275" y="467" fill="#1A1A1A" font-size="8">Wind + Seismic Envelope</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 07 Callout: below Extract Geometry -->
+                <g class="callout-group callout-group--vertical" data-callout="7">
+                  <line class="callout-leader" pathLength="100" x1="445" y1="180" x2="445" y2="191" />
+                  <g clip-path="url(#clip-co-geom)">
+                    <g class="callout-card">
+                      <rect x="359" y="192" width="172" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="445" y="206" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">PLANS → 3D STRUCTURAL MODEL</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 08 Callout: below Roof & Floor Plates -->
+                <g class="callout-group callout-group--vertical" data-callout="8">
+                  <line class="callout-leader" pathLength="100" x1="445" y1="271" x2="445" y2="282" />
+                  <g clip-path="url(#clip-co-plates)">
+                    <g class="callout-card">
+                      <rect x="355" y="283" width="180" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="445" y="297" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">DIAPHRAGMS · TRIBUTARY AREAS</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 09 Callout: below Columns & Shear Walls -->
+                <g class="callout-group callout-group--vertical" data-callout="9">
+                  <line class="callout-leader" pathLength="100" x1="445" y1="364" x2="445" y2="376" />
+                  <g clip-path="url(#clip-co-cols)">
+                    <g class="callout-card">
+                      <rect x="355" y="377" width="180" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="445" y="391" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">VERTICAL + LATERAL LOAD PATH</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 10 Callouts: below Lateral & Gravity Analysis -->
+                <g class="callout-group callout-group--vertical" data-callout="10">
+                  <line class="callout-leader" pathLength="100" x1="165" y1="484" x2="165" y2="495" />
+                  <g clip-path="url(#clip-co-lat2)">
+                    <g class="callout-card">
+                      <rect x="79" y="496" width="172" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="165" y="510" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">DIAPHRAGMS + SHEAR WALLS</text>
+                    </g>
+                  </g>
+                </g>
+                <g class="callout-group callout-group--vertical" data-callout="10">
+                  <line class="callout-leader" pathLength="100" x1="445" y1="484" x2="445" y2="495" />
+                  <g clip-path="url(#clip-co-grav)">
+                    <g class="callout-card">
+                      <rect x="365" y="496" width="160" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="445" y="510" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">DEAD + LIVE DEMANDS</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 11 Callout: alongside Resolution -->
+                <g class="callout-group" data-callout="11">
+                  <line class="callout-leader" pathLength="100" x1="390" y1="555" x2="406" y2="555" />
+                  <g clip-path="url(#clip-co-res)">
+                    <g class="callout-card">
+                      <rect x="407" y="538" width="144" height="34" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="415" y="551" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.08em">MEMBER SIZING</text>
+                      <text class="svg-mono" x="415" y="564" fill="#1A1A1A" font-size="8">Unity Check ≤ 1.0</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 12 Callout: below Optimized Variations -->
+                <g class="callout-group callout-group--vertical" data-callout="12">
+                  <line class="callout-leader" pathLength="100" x1="300" y1="674" x2="300" y2="688" />
+                  <g clip-path="url(#clip-co-opt)">
+                    <g class="callout-card">
+                      <rect x="191" y="689" width="218" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="300" y="703" text-anchor="middle" fill="#0F766E" font-size="7.8" font-weight="600" letter-spacing="0.06em">MULTIPLE COMPLIANT BRANCHES</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- Beat 13 Callouts: below Drawings & Calculations -->
+                <g class="callout-group callout-group--vertical" data-callout="13">
+                  <line class="callout-leader" pathLength="100" x1="170" y1="796" x2="170" y2="806" />
+                  <g clip-path="url(#clip-co-dwg)">
+                    <g class="callout-card">
+                      <rect x="89" y="807" width="162" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="170" y="821" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">SHEETS S-001..S-012</text>
+                    </g>
+                  </g>
+                </g>
+                <g class="callout-group callout-group--vertical" data-callout="13">
+                  <line class="callout-leader" pathLength="100" x1="430" y1="796" x2="430" y2="806" />
+                  <g clip-path="url(#clip-co-calc)">
+                    <g class="callout-card">
+                      <rect x="349" y="807" width="162" height="22" fill="#F2F2EE" stroke="#0F766E" stroke-width="1" />
+                      <text class="svg-mono" x="430" y="821" text-anchor="middle" fill="#1A1A1A" font-size="7.8" font-weight="600">PERMIT-CALCS.PDF</text>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Minimalist Swiss Footer inside Safe Zone -->
+          <footer class="process-footer">
+            <span class="footer-tag"><strong>AECKIT</strong> // STRUCTURAL AGENT DAG</span>
+            <span class="footer-tag footer-accent" id="footer-phase">DATA → SUBMITTAL</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Outside-Canvas HUD Controls (press H to hide during capture) -->
+    <button type="button" class="hud-autoplay" id="hud-autoplay" aria-pressed="true" title="Toggle Auto-Play (A)">
+      <div class="hud-autoplay-inner">
+        <span class="hud-indicator-dot" aria-hidden="true"></span>
+        <span id="hud-autoplay-label">Auto-Play: Active</span>
+      </div>
+      <div class="hud-autoplay-bar" aria-hidden="true">
+        <div class="hud-autoplay-fill" id="hud-autoplay-fill"></div>
+      </div>
+    </button>
+
+    <div class="hud-controls" id="hud-controls">
+      <div class="hud-nav-row">
+        <button type="button" class="hud-btn" id="btn-prev" aria-label="Previous beat">↑</button>
+        <span class="hud-counter" id="hud-counter">01 / 14</span>
+        <button type="button" class="hud-btn" id="btn-next" aria-label="Next beat">↓</button>
+      </div>
+      <div class="hud-hints">
+        <span><strong>SPACE</strong> NEXT</span>
+        <span><strong>A</strong> AUTO</span>
+        <span><strong>R</strong> REPLAY</span>
+        <span><strong>G</strong> GUIDE</span>
+        <span><strong>H</strong> HIDE</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // Beat Timeline Definition (World SVG Coordinate Space: 600 x 840)
+      // Adjust SPEED_SCALE (e.g. 0.85 for faster, 1.2 for slower) as needed.
+      // ======================================================================
+      const SPEED_SCALE = 1.0;
+
+      const BEATS = [
+        { id: 1,  eyebrow: '01 // ROOT SOURCE',            phase: 'SCHEMATIC DRAWINGS',    cx: 300, cy: 105, scale: 1.50, dur: 1850 },
+        { id: 2,  eyebrow: '02 // INPUT DATA',             phase: 'RAW ADDRESS → JSON',    cx: 215, cy: 195, scale: 1.38, dur: 2700 },
+        { id: 3,  eyebrow: '03 // ADDRESS NODE',           phase: 'CONDENSE TO NODE',      cx: 245, cy: 162, scale: 1.56, dur: 1650 },
+        { id: 4,  eyebrow: '04 // GEOCODE',                phase: 'ADDRESS → COORDS',      cx: 249, cy: 215, scale: 1.56, dur: 1650 },
+        { id: 5,  eyebrow: '05 // LOAD CRITERIA',          phase: 'PARALLEL BRANCHING',    cx: 165, cy: 300, scale: 1.62, dur: 1900 },
+        { id: 6,  eyebrow: '06 // LATERAL ANALYSIS',       phase: 'MERGE LOAD CRITERIA',   cx: 245, cy: 405, scale: 1.42, dur: 1850 },
+        { id: 7,  eyebrow: '07 // EXTRACT GEOMETRY',       phase: 'DOWNSTREAM PIPELINE',   cx: 390, cy: 165, scale: 1.38, dur: 1550 },
+        { id: 8,  eyebrow: '08 // ROOF & FLOOR PLATES',    phase: 'DIAPHRAGM MAPPING',     cx: 415, cy: 250, scale: 1.46, dur: 1500 },
+        { id: 9,  eyebrow: '09 // COLUMNS & SHEAR WALLS',  phase: 'VERTICAL & LATERAL',    cx: 415, cy: 335, scale: 1.46, dur: 1500 },
+        { id: 10, eyebrow: '10 // COUPLED ANALYSIS',       phase: 'LATERAL + GRAVITY',     cx: 300, cy: 382, scale: 1.06, dur: 2250 },
+        { id: 11, eyebrow: '11 // RESOLUTION',             phase: 'RECONCILE DEMANDS',     cx: 340, cy: 525, scale: 1.24, dur: 1750 },
+        { id: 12, eyebrow: '12 // OPTIMIZED VARIATIONS',   phase: 'DESIGN BRANCHING',      cx: 300, cy: 625, scale: 1.22, dur: 1850 },
+        { id: 13, eyebrow: '13 // DETERMINISTIC COMPILE',  phase: 'DRAWINGS + CALCS',      cx: 300, cy: 720, scale: 1.24, dur: 2950 },
+        { id: 14, eyebrow: '14 // END-TO-END WORKFLOW',    phase: 'DATA → SUBMITTAL',      cx: 300, cy: 420, scale: 1.00, dur: 2600 },
+      ];
+
+      const VIEW_W = 600;
+      const VIEW_H = 840;
+
+      const cameraEl = document.getElementById('camera');
+      const jsonIntroEl = document.getElementById('json-intro');
+      const eyebrowEl = document.getElementById('beat-eyebrow');
+      const beatNumEl = document.getElementById('beat-num');
+      const footerPhaseEl = document.getElementById('footer-phase');
+      const progressFill = document.getElementById('progress-fill');
+      const hudCounter = document.getElementById('hud-counter');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const hudAutoplay = document.getElementById('hud-autoplay');
+      const hudAutoplayLabel = document.getElementById('hud-autoplay-label');
+      const hudAutoplayFill = document.getElementById('hud-autoplay-fill');
+
+      const nodeGroups = Array.from(document.querySelectorAll('.node-group'));
+      const edgeGroups = Array.from(document.querySelectorAll('.edge-group'));
+      const calloutGroups = Array.from(document.querySelectorAll('.callout-group'));
+
+      let currentIdx = 0;
+      let isPlaying = true;
+      let timer = null;
+
+      function parseBeatList(str) {
+        if (!str) return [];
+        return str.split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => !Number.isNaN(n));
+      }
+
+      function formatCounter(index) {
+        const cur = String(index + 1).padStart(2, '0');
+        const tot = String(BEATS.length).padStart(2, '0');
+        return `${cur} / ${tot}`;
+      }
+
+      function applyCamera(beat) {
+        const tx = VIEW_W / 2 - beat.cx * beat.scale;
+        const ty = VIEW_H / 2 - beat.cy * beat.scale;
+        cameraEl.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${beat.scale})`;
+      }
+
+      function swapEyebrow(text, immediate) {
+        if (immediate) {
+          eyebrowEl.textContent = text;
+          return;
+        }
+        eyebrowEl.classList.add('is-swapping');
+        eyebrowEl.textContent = text;
+        void eyebrowEl.offsetWidth;
+        requestAnimationFrame(() => {
+          eyebrowEl.classList.remove('is-swapping');
+        });
+      }
+
+      function restartAutoplayBar(durationMs) {
+        if (!hudAutoplayFill) return;
+        hudAutoplayFill.style.transition = 'none';
+        hudAutoplayFill.style.transform = 'scaleX(0)';
+        if (!isPlaying) return;
+        void hudAutoplayFill.offsetWidth;
+        hudAutoplayFill.style.transition = `transform ${durationMs}ms linear`;
+        hudAutoplayFill.style.transform = 'scaleX(1)';
+      }
+
+      function scheduleNext() {
+        clearTimeout(timer);
+        if (!isPlaying) return;
+        const beat = BEATS[currentIdx];
+        const dur = Math.round(beat.dur * SPEED_SCALE);
+        restartAutoplayBar(dur);
+        timer = setTimeout(() => {
+          const nextIdx = (currentIdx + 1) % BEATS.length;
+          if (nextIdx === 0) {
+            replayClean();
+          } else {
+            goToBeat(nextIdx);
+          }
+        }, dur);
+      }
+
+      function setAutoPlay(enabled) {
+        isPlaying = Boolean(enabled);
+        hudAutoplay.classList.toggle('is-playing', isPlaying);
+        hudAutoplay.setAttribute('aria-pressed', String(isPlaying));
+        hudAutoplayLabel.textContent = isPlaying ? 'Auto-Play: Active' : 'Auto-Play: Paused';
+        if (isPlaying) {
+          scheduleNext();
+        } else {
+          clearTimeout(timer);
+          timer = null;
+          restartAutoplayBar(0);
+        }
+      }
+
+      function goToBeat(index, options = {}) {
+        const clamped = Math.max(0, Math.min(BEATS.length - 1, index));
+        const immediate = Boolean(options.immediate);
+        currentIdx = clamped;
+        const beat = BEATS[currentIdx];
+        const b = beat.id;
+
+        if (immediate) {
+          document.body.classList.add('no-transition');
+        }
+
+        // Camera framing
+        applyCamera(beat);
+
+        // Beat 02 -> 03 JSON Intro Card (hidden on Beat 1, open on Beat 2, collapsed Beat 3+)
+        if (b === 1) {
+          jsonIntroEl.classList.remove('is-open', 'is-collapsed');
+        } else if (b === 2) {
+          jsonIntroEl.classList.remove('is-collapsed');
+          jsonIntroEl.classList.add('is-open');
+        } else {
+          jsonIntroEl.classList.add('is-open', 'is-collapsed');
+        }
+
+        // Nodes state
+        nodeGroups.forEach((el) => {
+          const appear = parseInt(el.dataset.appear, 10);
+          const focusList = parseBeatList(el.dataset.focus);
+          const muteOn = parseInt(el.dataset.muteOn || '999', 10);
+          const selectOn = parseInt(el.dataset.selectOn || '999', 10);
+          const compileOn = parseInt(el.dataset.compileOn || '999', 10);
+
+          el.classList.toggle('is-shown', b >= appear);
+          el.classList.toggle('is-active-node', focusList.includes(b));
+          el.classList.toggle('is-muted-node', b >= muteOn);
+          el.classList.toggle('is-selected', b >= selectOn);
+          el.classList.toggle('is-compiling', b >= compileOn);
+        });
+
+        // Edges state
+        edgeGroups.forEach((el) => {
+          const appear = parseInt(el.dataset.appear, 10);
+          const focusList = parseBeatList(el.dataset.focus);
+          const muteOn = parseInt(el.dataset.muteOn || '999', 10);
+
+          el.classList.toggle('is-shown', b >= appear);
+          el.classList.toggle('is-active-edge', focusList.includes(b));
+          el.classList.toggle('is-muted-edge', b >= muteOn);
+        });
+
+        // Ephemeral callouts (visible ONLY on their assigned beat)
+        calloutGroups.forEach((el) => {
+          const calloutBeat = parseInt(el.dataset.callout, 10);
+          el.classList.toggle('is-callout-active', b === calloutBeat);
+        });
+
+        // Header, Footer & HUD
+        swapEyebrow(beat.eyebrow, immediate);
+        const counterText = formatCounter(currentIdx);
+        beatNumEl.textContent = counterText;
+        hudCounter.textContent = counterText;
+        footerPhaseEl.textContent = beat.phase;
+        progressFill.style.transform = `scaleX(${(currentIdx + 1) / BEATS.length})`;
+        btnPrev.disabled = currentIdx === 0;
+        btnNext.disabled = currentIdx === BEATS.length - 1;
+
+        if (immediate) {
+          void cameraEl.getBoundingClientRect();
+          requestAnimationFrame(() => {
+            document.body.classList.remove('no-transition');
+          });
+        }
+
+        if (isPlaying) {
+          scheduleNext();
+        }
+      }
+
+      function replayClean() {
+        // Reset cleanly without reverse-drawing all edges, then animate Beat 01 fresh
+        document.body.classList.add('no-transition');
+        jsonIntroEl.classList.remove('is-open', 'is-collapsed');
+        nodeGroups.forEach((el) => {
+          el.classList.remove('is-shown', 'is-active-node', 'is-muted-node', 'is-selected', 'is-compiling');
+        });
+        edgeGroups.forEach((el) => {
+          el.classList.remove('is-shown', 'is-active-edge', 'is-muted-edge');
+        });
+        calloutGroups.forEach((el) => {
+          el.classList.remove('is-callout-active');
+        });
+        applyCamera(BEATS[0]);
+        void cameraEl.getBoundingClientRect();
+
+        requestAnimationFrame(() => {
+          document.body.classList.remove('no-transition');
+          requestAnimationFrame(() => {
+            goToBeat(0);
+          });
+        });
+      }
+
+      // Keyboard Controls (aligned with shared/deck.js)
+      window.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        switch (event.code) {
+          case 'ArrowDown':
+          case 'ArrowRight':
+          case 'Space':
+            event.preventDefault();
+            setAutoPlay(false);
+            goToBeat(currentIdx + 1);
+            break;
+          case 'ArrowUp':
+          case 'ArrowLeft':
+            event.preventDefault();
+            setAutoPlay(false);
+            goToBeat(currentIdx - 1);
+            break;
+          case 'KeyA':
+            event.preventDefault();
+            setAutoPlay(!isPlaying);
+            break;
+          case 'KeyR':
+            event.preventDefault();
+            replayClean();
+            break;
+          case 'KeyH':
+            event.preventDefault();
+            document.body.classList.toggle('controls-hidden');
+            break;
+          case 'KeyG':
+            event.preventDefault();
+            document.body.classList.toggle('show-guides');
+            break;
+          case 'Home':
+            event.preventDefault();
+            setAutoPlay(false);
+            replayClean();
+            break;
+          case 'End':
+            event.preventDefault();
+            setAutoPlay(false);
+            goToBeat(BEATS.length - 1);
+            break;
+          default:
+            if (event.key >= '1' && event.key <= '9') {
+              event.preventDefault();
+              setAutoPlay(false);
+              goToBeat(parseInt(event.key, 10) - 1);
+            }
+            break;
+        }
+      });
+
+      btnPrev.addEventListener('click', () => {
+        setAutoPlay(false);
+        goToBeat(currentIdx - 1);
+      });
+      btnNext.addEventListener('click', () => {
+        setAutoPlay(false);
+        goToBeat(currentIdx + 1);
+      });
+      hudAutoplay.addEventListener('click', () => setAutoPlay(!isPlaying));
+
+      // Hash support (#beat-N or #slide-N) + Programmatic API for future GIF export
+      function parseInitialHash() {
+        const m = window.location.hash.match(/^#(?:beat|slide)-(\d+)$/i);
+        if (!m) return null;
+        const idx = parseInt(m[1], 10) - 1;
+        return Number.isNaN(idx) ? null : Math.max(0, Math.min(BEATS.length - 1, idx));
+      }
+
+      window.ProcessTimeline = {
+        beats: BEATS,
+        speedScale: SPEED_SCALE,
+        goToBeat,
+        replay: replayClean,
+        setAutoPlay,
+        getCurrentBeat: () => currentIdx + 1,
+        getTotalBeats: () => BEATS.length,
+        getTotalDurationMs: () =>
+          BEATS.reduce((sum, beat) => sum + Math.round(beat.dur * SPEED_SCALE), 0),
+      };
+
+      window.addEventListener('hashchange', () => {
+        const idx = parseInitialHash();
+        if (idx !== null && idx !== currentIdx) {
+          setAutoPlay(false);
+          goToBeat(idx);
+        }
+      });
+
+      const hashIdx = parseInitialHash();
+      if (hashIdx !== null) {
+        isPlaying = false;
+        hudAutoplay.classList.remove('is-playing');
+        hudAutoplay.setAttribute('aria-pressed', 'false');
+        hudAutoplayLabel.textContent = 'Auto-Play: Paused';
+        goToBeat(hashIdx, { immediate: true });
+      } else {
+        hudAutoplay.classList.add('is-playing');
+        hudAutoplay.setAttribute('aria-pressed', 'true');
+        hudAutoplayLabel.textContent = 'Auto-Play: Active';
+        replayClean();
+      }
+    })();
+  </script>
+  <script src="../shared/export-hud.js"></script>
+</body>
+</html>

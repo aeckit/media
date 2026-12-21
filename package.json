@@ -1,0 +1,15 @@
+{
+  "name": "aeckit-media",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist architectural visual decks and automated GIF/MP4 exporter for aeckit.",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "export": "node scripts/export-media.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.51.1"
+  }
+}
