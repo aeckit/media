@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T18:51:06.531Z",
+  "generatedAt": "2026-12-28T19:33:48.306Z",
   "totalAssets": 8,
   "groups": [
     {
@@ -8,19 +8,19 @@
       "count": 4,
       "items": [
         {
-          "path": "shorts/20261228-mature-workflow-growth.html",
+          "path": "shorts/20261228-growth-workflow.html",
           "folder": "shorts",
-          "fileName": "20261228-mature-workflow-growth.html",
-          "title": "Mature AEC Workflow (Growth) — aeckit",
+          "fileName": "20261228-growth-workflow.html",
+          "title": "Growth Workflow — aeckit",
           "date": "2026-12-28",
           "aspect": "9:16",
           "kind": "animation"
         },
         {
-          "path": "shorts/20261228-mature-workflow-loop.html",
+          "path": "shorts/20261228-mature-workflow.html",
           "folder": "shorts",
-          "fileName": "20261228-mature-workflow-loop.html",
-          "title": "Mature AEC Workflow (Routing Loop) — aeckit",
+          "fileName": "20261228-mature-workflow.html",
+          "title": "Mature Workflow — aeckit",
           "date": "2026-12-28",
           "aspect": "9:16",
           "kind": "animation"

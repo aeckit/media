@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mature AEC Workflow (Routing Loop) — aeckit</title>
+  <title>Growth Workflow — aeckit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
     /* ========================================================================
-       Mature Workflow Graph — Version 2 (Full Wide Graph + Infinite Carousel)
+       Mature Workflow Graph — Version 1 (Organic Growth from Core Spine)
        Zero gradients · Zero shadows · Zero rounded corners · Zero opacity fade
        ======================================================================== */
 
@@ -54,7 +54,7 @@
     }
 
     /* ========================================================================
-       Top Building-Type Carousel (Seamless Infinite Auto-Scroll)
+       Top Building-Type Carousel (Swiss Architectural Wireframes)
        ======================================================================== */
     .carousel-frame {
       position: relative;
@@ -157,7 +157,7 @@
       color: var(--accent);
     }
 
-    /* Stationary Active Frame Registration Brackets around Center Slot */
+    /* Stationary Active Frame Registration Brackets around Center Slot (22%..78%) */
     .carousel-brackets {
       position: absolute;
       inset: 0;
@@ -180,7 +180,7 @@
     .carousel-bracket--br { bottom: 0.9cqh; right: 22.8%; border-bottom-width: 2px; border-right-width: 2px; }
 
     /* ========================================================================
-       Main Mature Workflow Graph Frame (All 22 Nodes Always Present)
+       Main Workflow Graph Frame
        ======================================================================== */
     .dag-frame {
       position: relative;
@@ -232,6 +232,7 @@
       display: block;
     }
 
+    /* Override non-scaling-stroke so pathLength="100" dash reveals are exact */
     .dag-svg path,
     .dag-svg line,
     .dag-svg rect,
@@ -244,11 +245,20 @@
       stroke-width: 0.75;
     }
 
-    /* Base Graph Layer (Always Visible in Quiet Hairline) */
+    /* ========================================================================
+       Base Graph Layer (Structure Exists Once Added)
+       ======================================================================== */
     .edge-base {
       fill: none;
-      stroke: #DFE3E8;
-      stroke-width: 1.25;
+      stroke: #D8DCE0;
+      stroke-width: 1.35;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 460ms var(--ease) var(--add-d, 0ms);
+    }
+
+    .edge-base.is-added {
+      stroke-dashoffset: 0;
     }
 
     /* Active Teal Signal Overlay (Top-to-Bottom Cascade) */
@@ -268,8 +278,16 @@
     .junction-dot {
       fill: var(--bg);
       stroke: #D1D5DB;
-      stroke-width: 1.2;
-      transition: stroke 260ms var(--ease) var(--d, 0ms);
+      stroke-width: 1.25;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      transition: transform 240ms var(--ease) var(--add-d, 80ms),
+                  stroke 260ms var(--ease) var(--d, 0ms);
+    }
+
+    .junction-dot.is-added {
+      transform: scale(1);
     }
 
     .junction-dot.is-lit {
@@ -277,11 +295,19 @@
     }
 
     /* ========================================================================
-       Simple Square Task Nodes (Always Present, Light Up Selectively)
+       Simple Square Task Nodes (24x24 Architectural Squares)
        ======================================================================== */
     .sq-node .sq-bg {
       fill: var(--bg);
-      transition: fill 280ms var(--ease) var(--d, 0ms);
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      transition: transform 320ms var(--ease) var(--add-d, 0ms),
+                  fill 280ms var(--ease) var(--d, 0ms);
+    }
+
+    .sq-node.is-added .sq-bg {
+      transform: scale(1);
     }
 
     .sq-node.is-lit .sq-bg {
@@ -290,10 +316,17 @@
 
     .sq-node .sq-border {
       fill: none;
-      stroke: #CBD2DA;
-      stroke-width: 1.35;
-      transition: stroke 280ms var(--ease) var(--d, 0ms),
+      stroke: #C5CBD3;
+      stroke-width: 1.4;
+      stroke-dasharray: 101;
+      stroke-dashoffset: 101;
+      transition: stroke-dashoffset 420ms var(--ease) var(--add-d, 0ms),
+                  stroke 280ms var(--ease) var(--d, 0ms),
                   stroke-width 280ms var(--ease) var(--d, 0ms);
+    }
+
+    .sq-node.is-added .sq-border {
+      stroke-dashoffset: 0;
     }
 
     .sq-node.is-lit .sq-border {
@@ -301,6 +334,7 @@
       stroke-width: 2;
     }
 
+    /* Inner Solid Teal Square Core (Snaps in when activated, retracts when inactive) */
     .sq-node .sq-core {
       fill: var(--accent);
       transform-box: fill-box;
@@ -310,6 +344,21 @@
     }
 
     .sq-node.is-lit .sq-core {
+      transform: scale(1);
+    }
+
+    /* Subtle Newly-Added Outer Registration Tick (Only on the beat a node is first added) */
+    .sq-node .sq-new-ring {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      transition: transform 340ms var(--ease) var(--d, 0ms);
+    }
+
+    .sq-node.is-newly-added .sq-new-ring {
       transform: scale(1);
     }
 
@@ -425,7 +474,7 @@
 </head>
 <body>
   <div class="viewport">
-    <main class="stage stage--9x16" id="stage" aria-label="Mature AEC Workflow Adaptive Routing Loop">
+    <main class="stage stage--9x16" id="stage" aria-label="Growth Workflow Animation">
       <div class="progress-track" aria-hidden="true">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
@@ -436,14 +485,14 @@
           <header class="wf-header">
             <div class="meta-row">
               <span class="beat-eyebrow-mask">
-                <span class="beat-eyebrow-text eyebrow" id="beat-eyebrow">01 // FLAT-LOT ROUTE</span>
+                <span class="beat-eyebrow-text eyebrow" id="beat-eyebrow">01 // CORE SPINE</span>
               </span>
-              <span class="slide-num" id="beat-num">01 / 04</span>
+              <span class="slide-num" id="beat-num">01 / 06</span>
             </div>
             <div class="wf-rule"></div>
           </header>
 
-          <!-- Top Building-Type Carousel (Seamless Infinite Loop) -->
+          <!-- Top Building-Type Carousel -->
           <div class="carousel-frame" aria-label="Building Types Carousel">
             <div class="carousel-track" id="carousel-track"></div>
             <div class="carousel-brackets" aria-hidden="true">
@@ -454,20 +503,24 @@
             </div>
           </div>
 
-          <!-- Mature Wide Workflow DAG Stage -->
+          <!-- Workflow DAG Stage -->
           <div class="dag-frame" id="dag-frame">
             <div class="dag-topbar">
-              <span class="dag-badge dag-badge--left">MATURE GRAPH // <strong>22</strong> TASKS</span>
-              <span class="dag-badge dag-badge--right" id="badge-active">ACTIVE // 07 / 22</span>
+              <span class="dag-badge dag-badge--left" id="badge-total">GRAPH // <strong>07</strong> TASKS</span>
+              <span class="dag-badge dag-badge--right" id="badge-active">ACTIVE // 07</span>
             </div>
 
             <svg class="dag-svg" id="dag-svg" viewBox="0 0 600 612" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <clipPath id="clip-co-base"><rect x="400" y="428" width="186" height="36" /></clipPath>
-                <clipPath id="clip-co-tl"><rect x="12" y="108" width="132" height="36" /></clipPath>
-                <clipPath id="clip-co-bl"><rect x="12" y="428" width="174" height="36" /></clipPath>
-                <clipPath id="clip-co-tr"><rect x="454" y="108" width="136" height="36" /></clipPath>
-                <clipPath id="clip-co-br"><rect x="406" y="428" width="182" height="36" /></clipPath>
+                <!-- Callout Clip Bands (Zero Opacity Fade) -->
+                <clipPath id="clip-co-l1"><rect x="12" y="106" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-l2"><rect x="428" y="214" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-l3"><rect x="12" y="322" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-l4"><rect x="428" y="428" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-tl"><rect x="12" y="106" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-bl"><rect x="12" y="428" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-tr"><rect x="428" y="106" width="160" height="36" /></clipPath>
+                <clipPath id="clip-co-br"><rect x="428" y="428" width="160" height="36" /></clipPath>
               </defs>
 
               <!-- Subtle Architectural Drafting Grid -->
@@ -476,13 +529,15 @@
                 <line x1="0" y1="232" x2="600" y2="232" />
                 <line x1="0" y1="340" x2="600" y2="340" />
                 <line x1="0" y1="446" x2="600" y2="446" />
-                <line x1="102" y1="0" x2="102" y2="620" />
-                <line x1="168" y1="0" x2="168" y2="620" />
-                <line x1="234" y1="0" x2="234" y2="620" />
+                <line x1="84" y1="0" x2="84" y2="620" />
+                <line x1="138" y1="0" x2="138" y2="620" />
+                <line x1="192" y1="0" x2="192" y2="620" />
+                <line x1="246" y1="0" x2="246" y2="620" />
                 <line x1="300" y1="0" x2="300" y2="620" />
-                <line x1="366" y1="0" x2="366" y2="620" />
-                <line x1="432" y1="0" x2="432" y2="620" />
-                <line x1="498" y1="0" x2="498" y2="620" />
+                <line x1="354" y1="0" x2="354" y2="620" />
+                <line x1="408" y1="0" x2="408" y2="620" />
+                <line x1="462" y1="0" x2="462" y2="620" />
+                <line x1="516" y1="0" x2="516" y2="620" />
               </g>
 
               <!-- Dynamic SVG Layers Populated by Script -->
@@ -495,6 +550,7 @@
               <g class="anchor-group is-lit" id="anchor-root">
                 <rect class="anchor-box" x="176" y="18" width="248" height="40" />
                 <rect class="anchor-bar" x="176" y="18" width="3.5" height="40" />
+                <!-- Mini floor-plan wireframe icon -->
                 <rect x="190" y="27" width="22" height="22" stroke="#0F766E" stroke-width="1.25" />
                 <line x1="201" y1="27" x2="201" y2="49" stroke="#0F766E" stroke-width="1" />
                 <line x1="190" y1="38" x2="201" y2="38" stroke="#0F766E" stroke-width="1" />
@@ -528,87 +584,168 @@
                    EPHEMERAL SELECTIVE LEADER-LINE CALLOUTS (Guaranteed Open Zones)
                    =========================================================== -->
 
-              <!-- Beat 1: Standard Flat-Lot (Only Core Spine Lights Up) -->
+              <!-- Beat 1: Standard Flat-Lot Baseline (Each Layer Labeled as It Cascades) -->
+              <g class="callout-group callout-group--from-top" data-callout="1">
+                <path class="callout-leader" pathLength="100" style="--cd: 340ms;"
+                      d="M 234 124 L 170 124" />
+                <g clip-path="url(#clip-co-l1)">
+                  <g class="callout-card" style="--cd2: 400ms;">
+                    <rect x="14" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">L1 // INTAKE</text>
+                    <text class="svg-mono" x="23" y="134" fill="#1A1A1A" font-size="8.3" font-weight="600">Site &amp; Geometry</text>
+                  </g>
+                </g>
+              </g>
               <g class="callout-group" data-callout="1">
-                <path class="callout-leader" pathLength="100" style="--cd: 1120ms;"
-                      d="M 300 458 L 300 474 L 493 474 L 493 462" />
-                <g clip-path="url(#clip-co-base)">
-                  <g class="callout-card" style="--cd2: 1200ms;">
-                    <rect x="402" y="430" width="182" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="411" y="443" fill="#0F766E" font-size="7.5" font-weight="600" letter-spacing="0.08em">CORE ONLY // 07 OF 22</text>
-                    <text class="svg-mono" x="411" y="456" fill="#1A1A1A" font-size="8.5" font-weight="600">Standard Spine Active</text>
+                <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
+                      d="M 366 232 L 430 232" />
+                <g clip-path="url(#clip-co-l2)">
+                  <g class="callout-card" style="--cd2: 700ms;">
+                    <rect x="430" y="216" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="229" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">L2 // MODELING</text>
+                    <text class="svg-mono" x="439" y="242" fill="#1A1A1A" font-size="8.3" font-weight="600">Loads &amp; Framing</text>
+                  </g>
+                </g>
+              </g>
+              <g class="callout-group" data-callout="1">
+                <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
+                      d="M 234 340 L 170 340" />
+                <g clip-path="url(#clip-co-l3)">
+                  <g class="callout-card" style="--cd2: 1000ms;">
+                    <rect x="14" y="324" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="337" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">L3 // SOLVERS</text>
+                    <text class="svg-mono" x="23" y="350" fill="#1A1A1A" font-size="8.3" font-weight="600">Lateral &amp; Gravity</text>
+                  </g>
+                </g>
+              </g>
+              <g class="callout-group" data-callout="1">
+                <path class="callout-leader" pathLength="100" style="--cd: 1220ms;"
+                      d="M 312 446 L 430 446" />
+                <g clip-path="url(#clip-co-l4)">
+                  <g class="callout-card" style="--cd2: 1280ms;">
+                    <rect x="430" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">L4 // RECONCILE</text>
+                    <text class="svg-mono" x="439" y="456" fill="#1A1A1A" font-size="8.2" font-weight="600">Resolution &amp; Details</text>
                   </g>
                 </g>
               </g>
 
-              <!-- Beat 2: Hillside Residence (Retaining Wall + Stepped Footings) -->
+              <!-- Beat 2: Backyard ADU (+ Fire-Rated Wall, + Slab Verification) -->
               <g class="callout-group callout-group--from-top" data-callout="2">
                 <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
-                      d="M 68 142 L 68 232 L 90 232" />
+                      d="M 165 140 L 165 232 L 180 232" />
                 <g clip-path="url(#clip-co-tl)">
                   <g class="callout-card" style="--cd2: 720ms;">
-                    <rect x="14" y="110" width="128" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="22" y="123" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE MODULE</text>
-                    <text class="svg-mono" x="22" y="136" fill="#1A1A1A" font-size="8.5" font-weight="600">Retaining Wall</text>
+                    <rect x="14" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED TASK</text>
+                    <text class="svg-mono" x="23" y="134" fill="#1A1A1A" font-size="8.3" font-weight="600">Fire-Rated Wall</text>
                   </g>
                 </g>
               </g>
               <g class="callout-group" data-callout="2">
                 <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
-                      d="M 68 430 L 68 340 L 90 340" />
+                      d="M 165 430 L 165 340 L 180 340" />
                 <g clip-path="url(#clip-co-bl)">
                   <g class="callout-card" style="--cd2: 1020ms;">
-                    <rect x="14" y="430" width="168" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="23" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE // HILLSIDE</text>
-                    <text class="svg-mono" x="23" y="456" fill="#1A1A1A" font-size="8.5" font-weight="600">Stepped Footings</text>
+                    <rect x="14" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED // ADU</text>
+                    <text class="svg-mono" x="23" y="456" fill="#1A1A1A" font-size="8.3" font-weight="600">Slab Verification</text>
                   </g>
                 </g>
               </g>
 
-              <!-- Beat 3: Modern Glass Villa (Portal Frames + Cantilever Beam) -->
+              <!-- Beat 3: Hillside Residence (+ Retaining Wall, + Stepped Footings) -->
               <g class="callout-group callout-group--from-top" data-callout="3">
                 <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
-                      d="M 465 142 L 465 232 L 444 232" />
-                <g clip-path="url(#clip-co-tr)">
+                      d="M 54 140 L 54 232 L 72 232" />
+                <g clip-path="url(#clip-co-tl)">
                   <g class="callout-card" style="--cd2: 720ms;">
-                    <rect x="456" y="110" width="130" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="464" y="123" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE MODULE</text>
-                    <text class="svg-mono" x="464" y="136" fill="#1A1A1A" font-size="8.5" font-weight="600">Portal Frames</text>
+                    <rect x="14" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED TASK</text>
+                    <text class="svg-mono" x="23" y="134" fill="#1A1A1A" font-size="8.3" font-weight="600">Retaining Wall</text>
                   </g>
                 </g>
               </g>
               <g class="callout-group" data-callout="3">
                 <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
-                      d="M 465 430 L 465 340 L 444 340" />
-                <g clip-path="url(#clip-co-br)">
+                      d="M 54 430 L 54 340 L 72 340" />
+                <g clip-path="url(#clip-co-bl)">
                   <g class="callout-card" style="--cd2: 1020ms;">
-                    <rect x="408" y="430" width="178" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="417" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE // HIGH-END</text>
-                    <text class="svg-mono" x="417" y="456" fill="#1A1A1A" font-size="8.5" font-weight="600">Cantilever Beam</text>
+                    <rect x="14" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="23" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED // HILLSIDE</text>
+                    <text class="svg-mono" x="23" y="456" fill="#1A1A1A" font-size="8.3" font-weight="600">Stepped Footings</text>
                   </g>
                 </g>
               </g>
 
-              <!-- Beat 4: Coastal / High-Wind (Uplift Tie-Downs + Deep Piers) -->
+              <!-- Beat 4: Modern & High-end (+ Portal Frames, + Cantilever Beam) -->
               <g class="callout-group callout-group--from-top" data-callout="4">
                 <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
-                      d="M 534 142 L 534 232 L 510 232" />
+                      d="M 435 140 L 435 232 L 420 232" />
                 <g clip-path="url(#clip-co-tr)">
                   <g class="callout-card" style="--cd2: 720ms;">
-                    <rect x="456" y="110" width="130" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="464" y="123" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE MODULE</text>
-                    <text class="svg-mono" x="464" y="136" fill="#1A1A1A" font-size="8.5" font-weight="600">Uplift Tie-Downs</text>
+                    <rect x="430" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED TASK</text>
+                    <text class="svg-mono" x="439" y="134" fill="#1A1A1A" font-size="8.3" font-weight="600">Portal Frames</text>
                   </g>
                 </g>
               </g>
               <g class="callout-group" data-callout="4">
                 <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
-                      d="M 534 430 L 534 340 L 510 340" />
+                      d="M 435 430 L 435 340 L 420 340" />
                 <g clip-path="url(#clip-co-br)">
                   <g class="callout-card" style="--cd2: 1020ms;">
-                    <rect x="408" y="430" width="178" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
-                    <text class="svg-mono" x="417" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">ACTIVE // COASTAL</text>
-                    <text class="svg-mono" x="417" y="456" fill="#1A1A1A" font-size="8.5" font-weight="600">Deep Piers</text>
+                    <rect x="430" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED // HIGH-END</text>
+                    <text class="svg-mono" x="439" y="456" fill="#1A1A1A" font-size="8.3" font-weight="600">Cantilever Beam</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Beat 5: Coastal Residence (+ Uplift Tie-Downs, + Deep Piers) -->
+              <g class="callout-group callout-group--from-top" data-callout="5">
+                <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
+                      d="M 489 140 L 489 232 L 474 232" />
+                <g clip-path="url(#clip-co-tr)">
+                  <g class="callout-card" style="--cd2: 720ms;">
+                    <rect x="430" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED TASK</text>
+                    <text class="svg-mono" x="439" y="134" fill="#1A1A1A" font-size="8.3" font-weight="600">Uplift Tie-Downs</text>
+                  </g>
+                </g>
+              </g>
+              <g class="callout-group" data-callout="5">
+                <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
+                      d="M 489 430 L 489 340 L 474 340" />
+                <g clip-path="url(#clip-co-br)">
+                  <g class="callout-card" style="--cd2: 1020ms;">
+                    <rect x="430" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="443" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED // COASTAL</text>
+                    <text class="svg-mono" x="439" y="456" fill="#1A1A1A" font-size="8.3" font-weight="600">Deep Piers</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- Beat 6: Multi-Family (+ Stacked Shear Walls, + Podium Transfer) -->
+              <g class="callout-group callout-group--from-top" data-callout="6">
+                <path class="callout-leader" pathLength="100" style="--cd: 640ms;"
+                      d="M 546 140 L 546 232 L 528 232" />
+                <g clip-path="url(#clip-co-tr)">
+                  <g class="callout-card" style="--cd2: 720ms;">
+                    <rect x="430" y="108" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="121" fill="#0F766E" font-size="7.2" font-weight="600" letter-spacing="0.08em">+ ADDED TASK</text>
+                    <text class="svg-mono" x="439" y="134" fill="#1A1A1A" font-size="8.2" font-weight="600">Stacked Shear Walls</text>
+                  </g>
+                </g>
+              </g>
+              <g class="callout-group" data-callout="6">
+                <path class="callout-leader" pathLength="100" style="--cd: 940ms;"
+                      d="M 546 430 L 546 340 L 528 340" />
+                <g clip-path="url(#clip-co-br)">
+                  <g class="callout-card" style="--cd2: 1020ms;">
+                    <rect x="430" y="430" width="156" height="32" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.25" />
+                    <text class="svg-mono" x="439" y="443" fill="#0F766E" font-size="7.0" font-weight="600" letter-spacing="0.07em">+ ADDED // MULTI-FAMILY</text>
+                    <text class="svg-mono" x="439" y="456" fill="#1A1A1A" font-size="8.3" font-weight="600">Podium Transfer</text>
                   </g>
                 </g>
               </g>
@@ -617,8 +754,8 @@
 
           <!-- Footer -->
           <footer class="wf-footer">
-            <span class="footer-tag"><strong>AECKIT</strong> // ADAPTIVE ROUTING</span>
-            <span class="footer-tag footer-accent" id="footer-phase">CORE SUBGRAPH</span>
+            <span class="footer-tag"><strong>AECKIT</strong> // GROWING SKILL GRAPH</span>
+            <span class="footer-tag footer-accent" id="footer-phase">V1 · CORE SPINE</span>
           </footer>
         </div>
       </section>
@@ -638,7 +775,7 @@
     <div class="hud-controls" id="hud-controls">
       <div class="hud-nav-row">
         <button type="button" class="hud-btn" id="btn-prev" aria-label="Previous project">←</button>
-        <span class="hud-counter" id="hud-counter">01 / 04</span>
+        <span class="hud-counter" id="hud-counter">01 / 06</span>
         <button type="button" class="hud-btn" id="btn-next" aria-label="Next project">→</button>
       </div>
       <div class="hud-hints">
@@ -664,11 +801,11 @@
       const BUILDINGS = [
         {
           id: 1,
-          eyebrow: '01 // FLAT-LOT ROUTE',
-          phase: 'CORE SPINE · 07 / 22',
+          eyebrow: '01 // CORE SPINE',
+          phase: 'BASELINE · 07 TASKS',
           title: 'Standard Flat-Lot',
           sub: 'FLAT SITE · CORE SPINE',
-          dur: 3000,
+          dur: 3600,
           svg: `
             <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
               <line class="b-datum" x1="6" y1="45" x2="122" y2="45" stroke-width="1.25" />
@@ -687,16 +824,43 @@
         },
         {
           id: 2,
-          eyebrow: '02 // HILLSIDE ROUTE',
-          phase: 'STEPPED FTG · 13 / 22',
-          title: 'Hillside Residence',
-          sub: 'SLOPED GRADE · RETAINING',
-          dur: 3200,
+          eyebrow: '02 // + ADU / INFILL',
+          phase: '+3 NODES · FIRE WALL',
+          title: 'Backyard ADU',
+          sub: 'INFILL · FIRE WALL · SLAB',
+          dur: 3300,
           svg: `
             <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line class="b-datum" x1="6" y1="45" x2="122" y2="45" stroke-width="1.25" />
+              <!-- Existing main structure reference (dashed) -->
+              <polygon class="b-datum" points="16,22 36,10 56,22" stroke-width="1.15" stroke-dasharray="3 2" />
+              <rect class="b-datum" x="19" y="22" width="34" height="23" stroke-width="1.15" stroke-dasharray="3 2" />
+              <!-- Compact modern shed-roof ADU -->
+              <polygon class="b-ink" points="64,22 108,15 108,45 64,45" stroke-width="1.5" />
+              <line class="b-ink" x1="61" y1="22.5" x2="111" y2="14.5" stroke-width="1.5" />
+              <!-- Fire-rated zero-lot-line wall & verified slab-on-grade -->
+              <line class="b-accent" x1="64" y1="21" x2="64" y2="45" stroke-width="2" />
+              <line class="b-accent" x1="61" y1="45" x2="110" y2="45" stroke-width="2" />
+              <rect class="b-ink" x="74" y="27" width="12" height="9" stroke-width="1.15" />
+              <rect class="b-ink" x="92" y="29" width="9" height="16" stroke-width="1.15" />
+            </svg>
+          `,
+        },
+        {
+          id: 3,
+          eyebrow: '03 // + HILLSIDE TASKS',
+          phase: '+6 NODES · STEPPED FTG',
+          title: 'Hillside Residence',
+          sub: 'SLOPED GRADE · RETAINING',
+          dur: 3400,
+          svg: `
+            <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sloped topography datum -->
               <polyline class="b-datum" points="6,24 38,24 94,46 122,46" stroke-width="1.25" />
+              <!-- Upper & lower stepped volume -->
               <polygon class="b-ink" points="28,16 68,8 68,28 28,28" stroke-width="1.5" />
               <rect class="b-ink" x="64" y="16" width="32" height="24" stroke-width="1.5" />
+              <!-- Stepped concrete footings & downhill retaining wall -->
               <polyline class="b-accent" points="28,28 46,28 46,35 64,35 64,42 96,42 96,49" stroke-width="1.8" />
               <line class="b-accent" x1="96" y1="22" x2="96" y2="49" stroke-width="1.8" />
               <rect class="b-ink" x="72" y="22" width="16" height="9" stroke-width="1.15" />
@@ -704,17 +868,20 @@
           `,
         },
         {
-          id: 3,
-          eyebrow: '03 // HIGH-END MODERN',
-          phase: 'PORTAL FRAMES · 12 / 22',
-          title: 'Modern Glass Villa',
+          id: 4,
+          eyebrow: '04 // + MODERN & HIGH-END',
+          phase: '+5 NODES · PORTAL FRAMES',
+          title: 'Modern & High-end',
           sub: 'WIDE SPAN · CANTILEVER',
-          dur: 3200,
+          dur: 3400,
           svg: `
             <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
               <line class="b-datum" x1="6" y1="46" x2="122" y2="46" stroke-width="1.25" />
+              <!-- Lower base volume -->
               <rect class="b-ink" x="22" y="28" width="58" height="18" stroke-width="1.5" />
+              <!-- Cantilevered upper roof slab + glazing -->
               <rect class="b-ink" x="34" y="11" width="76" height="17" stroke-width="1.5" />
+              <!-- Portal frame moment bays + cantilever highlight -->
               <line class="b-accent" x1="34" y1="11" x2="110" y2="11" stroke-width="2" />
               <line class="b-accent" x1="80" y1="28" x2="110" y2="28" stroke-width="1.8" />
               <line class="b-accent" x1="48" y1="11" x2="48" y2="28" stroke-width="1.25" />
@@ -726,19 +893,22 @@
           `,
         },
         {
-          id: 4,
-          eyebrow: '04 // COASTAL ROUTE',
-          phase: 'DEEP PIERS · 11 / 22',
+          id: 5,
+          eyebrow: '05 // + COASTAL / WIND',
+          phase: '+4 NODES · DEEP PIERS',
           title: 'Coastal Residence',
           sub: 'EXPOSURE D · DEEP PIERS',
-          dur: 3200,
+          dur: 3400,
           svg: `
             <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Surge / coastal grade datum -->
               <line class="b-datum" x1="6" y1="47" x2="122" y2="47" stroke-width="1.25" />
+              <!-- Elevated main structure -->
               <polygon class="b-ink" points="28,16 64,6 100,16" stroke-width="1.5" />
               <rect class="b-ink" x="32" y="16" width="64" height="16" stroke-width="1.5" />
               <rect class="b-ink" x="44" y="20" width="14" height="8" stroke-width="1.1" />
               <rect class="b-ink" x="70" y="20" width="14" height="8" stroke-width="1.1" />
+              <!-- Deep coastal piers + X-bracing -->
               <line class="b-accent" x1="36" y1="32" x2="36" y2="51" stroke-width="1.8" />
               <line class="b-accent" x1="64" y1="32" x2="64" y2="51" stroke-width="1.8" />
               <line class="b-accent" x1="92" y1="32" x2="92" y2="51" stroke-width="1.8" />
@@ -746,6 +916,7 @@
               <line class="b-accent" x1="64" y1="33" x2="36" y2="46" stroke-width="1.1" />
               <line class="b-accent" x1="64" y1="33" x2="92" y2="46" stroke-width="1.1" />
               <line class="b-accent" x1="92" y1="33" x2="64" y2="46" stroke-width="1.1" />
+              <!-- Lateral wind directional arrows -->
               <line class="b-accent" x1="8" y1="14" x2="22" y2="14" stroke-width="1.25" />
               <polyline class="b-accent" points="18,11 22,14 18,17" stroke-width="1.25" />
               <line class="b-accent" x1="11" y1="22" x2="25" y2="22" stroke-width="1.25" />
@@ -753,109 +924,168 @@
             </svg>
           `,
         },
+        {
+          id: 6,
+          eyebrow: '06 // + MULTI-FAMILY',
+          phase: '+3 NODES · 28 TOTAL TASKS',
+          title: 'Multi-Family',
+          sub: 'PODIUM · STACKED SHEAR',
+          dur: 3600,
+          svg: `
+            <svg class="bldg-svg" viewBox="0 0 128 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line class="b-datum" x1="6" y1="47" x2="122" y2="47" stroke-width="1.25" />
+              <!-- Upper stacked residential stories over podium -->
+              <rect class="b-ink" x="22" y="9" width="84" height="24" stroke-width="1.5" />
+              <line class="b-datum" x1="22" y1="21" x2="106" y2="21" stroke-width="1" />
+              <!-- Podium transfer slab + open concrete bay columns -->
+              <line class="b-accent" x1="18" y1="33" x2="110" y2="33" stroke-width="2.2" />
+              <line class="b-ink" x1="24" y1="34" x2="24" y2="47" stroke-width="1.8" />
+              <line class="b-ink" x1="50" y1="34" x2="50" y2="47" stroke-width="1.8" />
+              <line class="b-ink" x1="78" y1="34" x2="78" y2="47" stroke-width="1.8" />
+              <line class="b-ink" x1="104" y1="34" x2="104" y2="47" stroke-width="1.8" />
+              <!-- Stacked shear walls transferring into podium slab -->
+              <line class="b-accent" x1="50" y1="9" x2="50" y2="33" stroke-width="2" />
+              <line class="b-accent" x1="78" y1="9" x2="78" y2="33" stroke-width="2" />
+              <!-- Repeating unit windows -->
+              <rect class="b-ink" x="30" y="13" width="12" height="5" stroke-width="1.1" />
+              <rect class="b-ink" x="58" y="13" width="12" height="5" stroke-width="1.1" />
+              <rect class="b-ink" x="86" y="13" width="12" height="5" stroke-width="1.1" />
+              <rect class="b-ink" x="30" y="24" width="12" height="5" stroke-width="1.1" />
+              <rect class="b-ink" x="58" y="24" width="12" height="5" stroke-width="1.1" />
+              <rect class="b-ink" x="86" y="24" width="12" height="5" stroke-width="1.1" />
+            </svg>
+          `,
+        },
       ];
 
       // ======================================================================
-      // Mature Workflow Graph Definition (All 22 Nodes Always Populated)
+      // Mature Workflow Graph Definition (28 Square Task Nodes across 4 Ranks)
       // ======================================================================
       const RANK_DELAY = { 1: 300, 2: 600, 3: 900, 4: 1180 };
       const EDGE_DELAY = { 0: 120, 1: 420, 2: 720, 3: 1000, 4: 1280 };
 
       const NODES = [
-        { id: 'H1',  cx: 168, cy: 124, rank: 1, active: [2] },
-        { id: 'C1',  cx: 234, cy: 124, rank: 1, active: [1, 2, 3, 4] },
-        { id: 'M1',  cx: 300, cy: 124, rank: 1, active: [3] },
-        { id: 'C2',  cx: 366, cy: 124, rank: 1, active: [1, 2, 3, 4] },
-        { id: 'W1',  cx: 432, cy: 124, rank: 1, active: [4] },
+        // Rank 1 (cy = 124 — 5 Columns)
+        { id: 'H1',  cx: 192, cy: 124, rank: 1, appear: 3, active: [3] },
+        { id: 'C1',  cx: 246, cy: 124, rank: 1, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'M1',  cx: 300, cy: 124, rank: 1, appear: 4, active: [4] },
+        { id: 'C2',  cx: 354, cy: 124, rank: 1, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'W1',  cx: 408, cy: 124, rank: 1, appear: 5, active: [5] },
 
-        { id: 'H2',  cx: 102, cy: 232, rank: 2, active: [2] },
-        { id: 'H3',  cx: 168, cy: 232, rank: 2, active: [2] },
-        { id: 'C3',  cx: 234, cy: 232, rank: 2, active: [1, 2, 3, 4] },
-        { id: 'M2b', cx: 300, cy: 232, rank: 2, active: [3] },
-        { id: 'C4',  cx: 366, cy: 232, rank: 2, active: [1, 2, 3, 4] },
-        { id: 'M2',  cx: 432, cy: 232, rank: 2, active: [3] },
-        { id: 'W2',  cx: 498, cy: 232, rank: 2, active: [4] },
+        // Rank 2 (cy = 232 — Widest Tier: 9 Columns)
+        { id: 'H2',  cx: 84,  cy: 232, rank: 2, appear: 3, active: [3] },
+        { id: 'H3',  cx: 138, cy: 232, rank: 2, appear: 3, active: [3] },
+        { id: 'A1',  cx: 192, cy: 232, rank: 2, appear: 2, active: [2, 6] },
+        { id: 'C3',  cx: 246, cy: 232, rank: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'M2',  cx: 300, cy: 232, rank: 2, appear: 4, active: [4] },
+        { id: 'C4',  cx: 354, cy: 232, rank: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'M3',  cx: 408, cy: 232, rank: 2, appear: 4, active: [4] },
+        { id: 'W2',  cx: 462, cy: 232, rank: 2, appear: 5, active: [5] },
+        { id: 'F1',  cx: 516, cy: 232, rank: 2, appear: 6, active: [6] },
 
-        { id: 'H4',  cx: 102, cy: 340, rank: 3, active: [2] },
-        { id: 'H5',  cx: 168, cy: 340, rank: 3, active: [2] },
-        { id: 'C5',  cx: 234, cy: 340, rank: 3, active: [1, 2, 3, 4] },
-        { id: 'M3b', cx: 300, cy: 340, rank: 3, active: [3] },
-        { id: 'C6',  cx: 366, cy: 340, rank: 3, active: [1, 2, 3, 4] },
-        { id: 'M3',  cx: 432, cy: 340, rank: 3, active: [3] },
-        { id: 'W3',  cx: 498, cy: 340, rank: 3, active: [4] },
+        // Rank 3 (cy = 340 — Analysis & Foundations: 9 Columns)
+        { id: 'H4',  cx: 84,  cy: 340, rank: 3, appear: 3, active: [3] },
+        { id: 'H5',  cx: 138, cy: 340, rank: 3, appear: 3, active: [3] },
+        { id: 'A2',  cx: 192, cy: 340, rank: 3, appear: 2, active: [2] },
+        { id: 'C5',  cx: 246, cy: 340, rank: 3, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'M4',  cx: 300, cy: 340, rank: 3, appear: 4, active: [4] },
+        { id: 'C6',  cx: 354, cy: 340, rank: 3, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'M5',  cx: 408, cy: 340, rank: 3, appear: 4, active: [4] },
+        { id: 'W3',  cx: 462, cy: 340, rank: 3, appear: 5, active: [5] },
+        { id: 'F2',  cx: 516, cy: 340, rank: 3, appear: 6, active: [6] },
 
-        { id: 'H6',  cx: 234, cy: 446, rank: 4, active: [2] },
-        { id: 'C7',  cx: 300, cy: 446, rank: 4, active: [1, 2, 3, 4] },
-        { id: 'W4',  cx: 366, cy: 446, rank: 4, active: [4] },
+        // Rank 4 (cy = 446 — Resolution & Detailing: 5 Columns)
+        { id: 'H6',  cx: 192, cy: 446, rank: 4, appear: 3, active: [3] },
+        { id: 'A3',  cx: 246, cy: 446, rank: 4, appear: 2, active: [2] },
+        { id: 'C7',  cx: 300, cy: 446, rank: 4, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { id: 'W4',  cx: 354, cy: 446, rank: 4, appear: 5, active: [5] },
+        { id: 'F3',  cx: 408, cy: 446, rank: 4, appear: 6, active: [6] },
       ];
 
+      // Strictly Orthogonal Manhattan Conduits
       const EDGES = [
-        // Stage 0: Root -> Rank 1
-        { d: 'M 300 58 L 300 84 L 234 84 L 234 112', stage: 0, active: [1, 2, 3, 4] },
-        { d: 'M 300 58 L 300 84 L 366 84 L 366 112', stage: 0, active: [1, 2, 3, 4] },
-        { d: 'M 234 84 L 168 84 L 168 112',          stage: 0, active: [2] },
-        { d: 'M 300 84 L 300 112',                   stage: 0, active: [3] },
-        { d: 'M 366 84 L 432 84 L 432 112',          stage: 0, active: [4] },
+        // Stage 0: Root (300, 58) -> Rank 1 (y=112)
+        { d: 'M 300 58 L 300 84 L 246 84 L 246 112', stage: 0, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 300 58 L 300 84 L 354 84 L 354 112', stage: 0, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 246 84 L 192 84 L 192 112',          stage: 0, appear: 3, active: [3] },
+        { d: 'M 300 84 L 300 112',                   stage: 0, appear: 4, active: [4] },
+        { d: 'M 354 84 L 408 84 L 408 112',          stage: 0, appear: 5, active: [5] },
 
-        // Stage 1: Rank 1 -> Rank 2
-        { d: 'M 234 136 L 234 220',                          stage: 1, active: [1, 2, 3, 4] },
-        { d: 'M 366 136 L 366 220',                          stage: 1, active: [1, 2, 3, 4] },
-        { d: 'M 168 136 L 168 220',                          stage: 1, active: [2] },
-        { d: 'M 168 176 L 102 176 L 102 220',                stage: 1, active: [2] },
-        { d: 'M 300 136 L 300 220',                          stage: 1, active: [3] },
-        { d: 'M 300 190 L 432 190 L 432 220',                stage: 1, active: [3] },
-        { d: 'M 366 190 L 432 190',                          stage: 1, active: [3] },
-        { d: 'M 432 136 L 432 166 L 498 166 L 498 220',      stage: 1, active: [4] },
+        // Stage 1: Rank 1 (y=136) -> Rank 2 (y=220)
+        { d: 'M 246 136 L 246 220',                          stage: 1, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 354 136 L 354 220',                          stage: 1, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 246 164 L 192 164 L 192 220',                stage: 1, appear: 2, active: [2, 6] },
+        { d: 'M 192 136 L 192 150 L 138 150 L 138 220',      stage: 1, appear: 3, active: [3] },
+        { d: 'M 138 180 L 84 180 L 84 220',                  stage: 1, appear: 3, active: [3] },
+        { d: 'M 300 136 L 300 220',                          stage: 1, appear: 4, active: [4] },
+        { d: 'M 300 192 L 408 192 L 408 220',                stage: 1, appear: 4, active: [4] },
+        { d: 'M 354 192 L 408 192',                          stage: 1, appear: 4, active: [4] },
+        { d: 'M 408 136 L 408 164 L 462 164 L 462 220',      stage: 1, appear: 5, active: [5] },
+        { d: 'M 354 150 L 516 150 L 516 220',                stage: 1, appear: 6, active: [6] },
 
-        // Stage 2: Rank 2 -> Rank 3
-        { d: 'M 234 244 L 234 328',                          stage: 2, active: [1, 2, 3, 4] },
-        { d: 'M 366 244 L 366 328',                          stage: 2, active: [1, 2, 3, 4] },
-        { d: 'M 366 286 L 234 286',                          stage: 2, active: [1, 2, 3, 4] },
-        { d: 'M 102 244 L 102 328',                          stage: 2, active: [2] },
-        { d: 'M 168 244 L 168 328',                          stage: 2, active: [2] },
-        { d: 'M 168 286 L 234 286',                          stage: 2, active: [2] },
-        { d: 'M 300 244 L 300 328',                          stage: 2, active: [3] },
-        { d: 'M 432 244 L 432 328',                          stage: 2, active: [3] },
-        { d: 'M 498 244 L 498 328',                          stage: 2, active: [4] },
+        // Stage 2: Rank 2 (y=244) -> Rank 3 (y=328)
+        { d: 'M 246 244 L 246 328',                          stage: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 354 244 L 354 328',                          stage: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 354 286 L 246 286',                          stage: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 192 244 L 192 328',                          stage: 2, appear: 2, active: [2] },
+        { d: 'M 192 286 L 246 286',                          stage: 2, appear: 2, active: [2, 6] },
+        { d: 'M 84 244 L 84 328',                            stage: 2, appear: 3, active: [3] },
+        { d: 'M 138 244 L 138 328',                          stage: 2, appear: 3, active: [3] },
+        { d: 'M 138 272 L 246 272',                          stage: 2, appear: 3, active: [3] },
+        { d: 'M 300 244 L 300 328',                          stage: 2, appear: 4, active: [4] },
+        { d: 'M 408 244 L 408 328',                          stage: 2, appear: 4, active: [4] },
+        { d: 'M 462 244 L 462 328',                          stage: 2, appear: 5, active: [5] },
+        { d: 'M 516 244 L 516 328',                          stage: 2, appear: 6, active: [6] },
 
-        // Stage 3: Rank 3 -> Rank 4
-        { d: 'M 234 352 L 234 382 L 300 382 L 300 434',      stage: 3, active: [1, 2, 3, 4] },
-        { d: 'M 366 352 L 366 382 L 300 382',                stage: 3, active: [1, 2, 3, 4] },
-        { d: 'M 102 352 L 102 396 L 234 396 L 234 434',      stage: 3, active: [2] },
-        { d: 'M 168 352 L 168 396',                          stage: 3, active: [2] },
-        { d: 'M 300 352 L 300 434',                          stage: 3, active: [3] },
-        { d: 'M 432 352 L 432 406 L 300 406',                stage: 3, active: [3] },
-        { d: 'M 498 352 L 498 394 L 366 394 L 366 434',      stage: 3, active: [4] },
+        // Stage 3: Rank 3 (y=352) -> Rank 4 (y=434)
+        { d: 'M 246 352 L 246 376 L 300 376 L 300 434',      stage: 3, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 354 352 L 354 376 L 300 376',                stage: 3, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 192 352 L 192 388 L 246 388 L 246 434',      stage: 3, appear: 2, active: [2] },
+        { d: 'M 84 352 L 84 402 L 192 402 L 192 434',        stage: 3, appear: 3, active: [3] },
+        { d: 'M 138 352 L 138 402',                          stage: 3, appear: 3, active: [3] },
+        { d: 'M 300 352 L 300 434',                          stage: 3, appear: 4, active: [4] },
+        { d: 'M 408 352 L 408 388 L 300 388',                stage: 3, appear: 4, active: [4] },
+        { d: 'M 462 352 L 462 400 L 354 400 L 354 434',      stage: 3, appear: 5, active: [5] },
+        { d: 'M 516 352 L 516 412 L 408 412 L 408 434',      stage: 3, appear: 6, active: [6] },
 
-        // Stage 4: Rank 4 -> Outputs
-        { d: 'M 300 458 L 300 498 L 158 498 L 158 534',      stage: 4, active: [1, 2, 3, 4] },
-        { d: 'M 300 458 L 300 498 L 442 498 L 442 534',      stage: 4, active: [1, 2, 3, 4] },
-        { d: 'M 234 458 L 234 498 L 158 498',                stage: 4, active: [2] },
-        { d: 'M 366 458 L 366 498 L 442 498',                stage: 4, active: [4] },
+        // Stage 4: Rank 4 (y=458) -> Outputs (y=534)
+        { d: 'M 300 458 L 300 498 L 158 498 L 158 534',      stage: 4, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 300 458 L 300 498 L 442 498 L 442 534',      stage: 4, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { d: 'M 246 458 L 246 498 L 158 498',                stage: 4, appear: 2, active: [2] },
+        { d: 'M 192 458 L 192 498 L 158 498',                stage: 4, appear: 3, active: [3] },
+        { d: 'M 354 458 L 354 498 L 442 498',                stage: 4, appear: 5, active: [5] },
+        { d: 'M 408 458 L 408 498 L 442 498',                stage: 4, appear: 6, active: [6] },
       ];
 
+      // Square orthogonal junction nodes at key bus intersections
       const JUNCTIONS = [
-        { x: 300, y: 84,  stage: 0, active: [1, 2, 3, 4] },
-        { x: 234, y: 84,  stage: 0, active: [2] },
-        { x: 366, y: 84,  stage: 0, active: [4] },
-        { x: 168, y: 176, stage: 1, active: [2] },
-        { x: 300, y: 190, stage: 1, active: [3] },
-        { x: 366, y: 286, stage: 2, active: [1, 2, 3, 4] },
-        { x: 234, y: 286, stage: 2, active: [1, 2, 3, 4] },
-        { x: 300, y: 382, stage: 3, active: [1, 2, 3, 4] },
-        { x: 168, y: 396, stage: 3, active: [2] },
-        { x: 300, y: 406, stage: 3, active: [3] },
-        { x: 300, y: 498, stage: 4, active: [1, 2, 3, 4] },
-        { x: 234, y: 498, stage: 4, active: [2] },
-        { x: 366, y: 498, stage: 4, active: [4] },
+        { x: 300, y: 84,  stage: 0, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { x: 246, y: 84,  stage: 0, appear: 3, active: [3] },
+        { x: 354, y: 84,  stage: 0, appear: 5, active: [5] },
+        { x: 246, y: 164, stage: 1, appear: 2, active: [2, 6] },
+        { x: 138, y: 180, stage: 1, appear: 3, active: [3] },
+        { x: 300, y: 192, stage: 1, appear: 4, active: [4] },
+        { x: 354, y: 150, stage: 1, appear: 6, active: [6] },
+        { x: 354, y: 286, stage: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { x: 246, y: 286, stage: 2, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { x: 192, y: 286, stage: 2, appear: 2, active: [2, 6] },
+        { x: 246, y: 272, stage: 2, appear: 3, active: [3] },
+        { x: 300, y: 376, stage: 3, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { x: 138, y: 402, stage: 3, appear: 3, active: [3] },
+        { x: 300, y: 388, stage: 3, appear: 4, active: [4] },
+        { x: 300, y: 498, stage: 4, appear: 1, active: [1, 2, 3, 4, 5, 6] },
+        { x: 246, y: 498, stage: 4, appear: 2, active: [2] },
+        { x: 192, y: 498, stage: 4, appear: 3, active: [3] },
+        { x: 354, y: 498, stage: 4, appear: 5, active: [5] },
+        { x: 408, y: 498, stage: 4, appear: 6, active: [6] },
       ];
 
       // ======================================================================
-      // Seamless Infinite Carousel Track
-      // Slots: [Clone-3, Slide-0, Slide-1, Slide-2, Slide-3, Clone-0, Clone-1]
+      // Build Carousel Track (with leading/trailing peeks for centered framing)
+      // Slot mapping: [Clone-Last, Slide-0..Slide-(N-1), Clone-0]
       // ======================================================================
       const carouselTrack = document.getElementById('carousel-track');
-      const trackItems = [BUILDINGS[3], ...BUILDINGS, BUILDINGS[0], BUILDINGS[1]];
+      const trackItems = [BUILDINGS[BUILDINGS.length - 1], ...BUILDINGS, BUILDINGS[0]];
       const cardEls = trackItems.map((b, slotIdx) => {
         const card = document.createElement('div');
         card.className = 'bldg-card';
@@ -865,10 +1095,8 @@
         return card;
       });
 
-      let wrapTimer = null;
-
-      function setCarouselSlot(slot, immediate) {
-        clearTimeout(wrapTimer);
+      function positionCarousel(beatIdx, immediate) {
+        const slot = beatIdx + 1; // real slides sit at slots 1..4
         if (immediate) carouselTrack.classList.add('no-transition');
         carouselTrack.style.transform = `translate3d(calc(22% - ${slot * 56}%), 0, 0)`;
         cardEls.forEach((el, i) => el.classList.toggle('is-current', i === slot));
@@ -879,7 +1107,7 @@
       }
 
       // ======================================================================
-      // Build SVG Graph Elements (All Visible From Frame 1)
+      // Build SVG Graph Elements
       // ======================================================================
       function elSvg(tag, attrs = {}) {
         const el = document.createElementNS(SVG_NS, tag);
@@ -893,14 +1121,15 @@
       const layerNodes = document.getElementById('layer-nodes');
 
       const edgeRefs = EDGES.map((e) => {
-        const base = elSvg('path', { class: 'edge-base', d: e.d });
+        const base = elSvg('path', { class: 'edge-base', d: e.d, pathLength: 100 });
+        base.style.setProperty('--add-d', `${e.stage * 90}ms`);
         layerEdgesBase.appendChild(base);
 
         const active = elSvg('path', { class: 'edge-active', d: e.d, pathLength: 100 });
         active.style.setProperty('--d', `${EDGE_DELAY[e.stage]}ms`);
         layerEdgesActive.appendChild(active);
 
-        return { cfg: e, active };
+        return { cfg: e, base, active };
       });
 
       const junctionRefs = JUNCTIONS.map((j) => {
@@ -911,6 +1140,7 @@
           width: 7,
           height: 7,
         });
+        rect.style.setProperty('--add-d', `${j.stage * 90 + 60}ms`);
         rect.style.setProperty('--d', `${EDGE_DELAY[j.stage] + 80}ms`);
         layerJunctions.appendChild(rect);
         return { cfg: j, el: rect };
@@ -922,7 +1152,18 @@
         const half = size / 2;
         const coreSize = 10;
         const coreHalf = coreSize / 2;
+
+        const addDelay = `${(n.rank - 1) * 110 + 40}ms`;
         const litDelay = `${RANK_DELAY[n.rank]}ms`;
+
+        const ring = elSvg('rect', {
+          class: 'sq-new-ring',
+          x: n.cx - half - 4,
+          y: n.cy - half - 4,
+          width: size + 8,
+          height: size + 8,
+        });
+        ring.style.setProperty('--d', litDelay);
 
         const bg = elSvg('rect', {
           class: 'sq-bg',
@@ -931,6 +1172,7 @@
           width: size,
           height: size,
         });
+        bg.style.setProperty('--add-d', addDelay);
         bg.style.setProperty('--d', litDelay);
 
         const border = elSvg('rect', {
@@ -939,7 +1181,9 @@
           y: n.cy - half,
           width: size,
           height: size,
+          pathLength: 100,
         });
+        border.style.setProperty('--add-d', addDelay);
         border.style.setProperty('--d', litDelay);
 
         const core = elSvg('rect', {
@@ -951,17 +1195,18 @@
         });
         core.style.setProperty('--d', litDelay);
 
-        g.append(bg, border, core);
+        g.append(ring, bg, border, core);
         layerNodes.appendChild(g);
         return { cfg: n, el: g };
       });
 
       // ======================================================================
-      // Timeline Controller (Continuous Seamless Carousel + Subgraph Cascade)
+      // Timeline Controller
       // ======================================================================
       const eyebrowEl = document.getElementById('beat-eyebrow');
       const beatNumEl = document.getElementById('beat-num');
       const footerPhaseEl = document.getElementById('footer-phase');
+      const badgeTotalEl = document.getElementById('badge-total');
       const badgeActiveEl = document.getElementById('badge-active');
       const progressFill = document.getElementById('progress-fill');
       const hudCounter = document.getElementById('hud-counter');
@@ -1010,9 +1255,12 @@
         const dur = Math.round(beat.dur * SPEED_SCALE);
         restartAutoplayBar(dur);
         timer = setTimeout(() => {
-          const isWrap = currentIdx === BUILDINGS.length - 1;
           const nextIdx = (currentIdx + 1) % BUILDINGS.length;
-          goToBeat(nextIdx, { wrapForward: isWrap });
+          if (nextIdx === 0) {
+            replayClean();
+          } else {
+            goToBeat(nextIdx);
+          }
         }, dur);
       }
 
@@ -1031,13 +1279,16 @@
       }
 
       function resetActivePulseOverlays() {
+        // Snap active teal overlays back to un-drawn instantaneously so each beat cascades freshly top-to-bottom
         layerEdgesActive.classList.add('no-transition');
         anchorDwg.classList.add('no-transition');
         anchorCalc.classList.add('no-transition');
 
         edgeRefs.forEach(({ active }) => active.classList.remove('is-lit'));
         junctionRefs.forEach(({ el }) => el.classList.remove('is-lit'));
-        nodeRefs.forEach(({ el }) => el.classList.remove('is-lit'));
+        nodeRefs.forEach(({ el }) => {
+          el.classList.remove('is-lit', 'is-newly-added');
+        });
         anchorDwg.classList.remove('is-lit');
         anchorCalc.classList.remove('is-lit');
 
@@ -1048,9 +1299,8 @@
       }
 
       function goToBeat(index, options = {}) {
-        const clamped = ((index % BUILDINGS.length) + BUILDINGS.length) % BUILDINGS.length;
+        const clamped = Math.max(0, Math.min(BUILDINGS.length - 1, index));
         const immediate = Boolean(options.immediate);
-        const wrapForward = Boolean(options.wrapForward);
         currentIdx = clamped;
         const beat = BUILDINGS[currentIdx];
         const b = beat.id;
@@ -1059,22 +1309,28 @@
           document.body.classList.add('no-transition');
         }
 
-        // Seamless forward wrap on Beat 4 -> Beat 1
-        if (wrapForward && !immediate) {
-          setCarouselSlot(BUILDINGS.length + 1, false); // slide forward to Clone-0 (slot 5)
-          wrapTimer = setTimeout(() => {
-            setCarouselSlot(1, true); // silently snap back to real Slide-0 (slot 1)
-          }, 680);
-        } else {
-          setCarouselSlot(currentIdx + 1, immediate);
-        }
+        // Slide carousel
+        positionCarousel(currentIdx, immediate);
 
+        // Reset active pulse overlays before re-triggering fresh top-to-bottom cascade
         if (!immediate) {
           resetActivePulseOverlays();
         }
 
+        // Apply structural presence (cumulative growth: appear <= b)
+        let addedCount = 0;
         let activeCount = 0;
-        nodeRefs.forEach(({ cfg }) => {
+
+        edgeRefs.forEach(({ cfg, base }) => {
+          base.classList.toggle('is-added', b >= cfg.appear);
+        });
+        junctionRefs.forEach(({ cfg, el }) => {
+          el.classList.toggle('is-added', b >= cfg.appear);
+        });
+        nodeRefs.forEach(({ cfg, el }) => {
+          const isAdded = b >= cfg.appear;
+          el.classList.toggle('is-added', isAdded);
+          if (isAdded) addedCount += 1;
           if (cfg.active.includes(b)) activeCount += 1;
         });
 
@@ -1092,7 +1348,9 @@
             el.classList.toggle('is-lit', cfg.active.includes(b));
           });
           nodeRefs.forEach(({ cfg, el }) => {
-            el.classList.toggle('is-lit', cfg.active.includes(b));
+            const lit = cfg.active.includes(b);
+            el.classList.toggle('is-lit', lit);
+            el.classList.toggle('is-newly-added', b > 1 && cfg.appear === b);
           });
           anchorDwg.classList.add('is-lit');
           anchorCalc.classList.add('is-lit');
@@ -1104,13 +1362,17 @@
           requestAnimationFrame(applyActiveState);
         }
 
+        // Update UI chrome
         swapEyebrow(beat.eyebrow, immediate);
         const counterText = `${pad2(currentIdx + 1)} / ${pad2(BUILDINGS.length)}`;
         beatNumEl.textContent = counterText;
         hudCounter.textContent = counterText;
         footerPhaseEl.textContent = beat.phase;
-        badgeActiveEl.textContent = `ACTIVE // ${pad2(activeCount)} / ${pad2(NODES.length)}`;
+        badgeTotalEl.innerHTML = `GRAPH // <strong>${pad2(addedCount)}</strong> TASKS`;
+        badgeActiveEl.textContent = `ACTIVE // ${pad2(activeCount)}`;
         progressFill.style.transform = `scaleX(${(currentIdx + 1) / BUILDINGS.length})`;
+        btnPrev.disabled = currentIdx === 0;
+        btnNext.disabled = currentIdx === BUILDINGS.length - 1;
 
         if (immediate) {
           void document.body.getBoundingClientRect();
@@ -1124,14 +1386,16 @@
 
       function replayClean() {
         document.body.classList.add('no-transition');
-        clearTimeout(wrapTimer);
-        edgeRefs.forEach(({ active }) => active.classList.remove('is-lit'));
-        junctionRefs.forEach(({ el }) => el.classList.remove('is-lit'));
-        nodeRefs.forEach(({ el }) => el.classList.remove('is-lit'));
+        edgeRefs.forEach(({ base, active }) => {
+          base.classList.remove('is-added');
+          active.classList.remove('is-lit');
+        });
+        junctionRefs.forEach(({ el }) => el.classList.remove('is-added', 'is-lit'));
+        nodeRefs.forEach(({ el }) => el.classList.remove('is-added', 'is-lit', 'is-newly-added'));
         anchorDwg.classList.remove('is-lit');
         anchorCalc.classList.remove('is-lit');
         calloutGroups.forEach((el) => el.classList.remove('is-callout-active'));
-        setCarouselSlot(1, true);
+        positionCarousel(0, true);
         void document.body.getBoundingClientRect();
 
         requestAnimationFrame(() => {
@@ -1149,7 +1413,7 @@
           case 'Space':
             event.preventDefault();
             setAutoPlay(false);
-            goToBeat(currentIdx + 1, { wrapForward: currentIdx === BUILDINGS.length - 1 });
+            goToBeat(currentIdx + 1);
             break;
           case 'ArrowUp':
           case 'ArrowLeft':
@@ -1176,7 +1440,7 @@
           case 'Home':
             event.preventDefault();
             setAutoPlay(false);
-            goToBeat(0);
+            replayClean();
             break;
           case 'End':
             event.preventDefault();
@@ -1184,7 +1448,7 @@
             goToBeat(BUILDINGS.length - 1);
             break;
           default:
-            if (event.key >= '1' && event.key <= '4') {
+            if (event.key >= '1' && event.key <= String(BUILDINGS.length)) {
               event.preventDefault();
               setAutoPlay(false);
               goToBeat(parseInt(event.key, 10) - 1);
@@ -1194,10 +1458,7 @@
       });
 
       btnPrev.addEventListener('click', () => { setAutoPlay(false); goToBeat(currentIdx - 1); });
-      btnNext.addEventListener('click', () => {
-        setAutoPlay(false);
-        goToBeat(currentIdx + 1, { wrapForward: currentIdx === BUILDINGS.length - 1 });
-      });
+      btnNext.addEventListener('click', () => { setAutoPlay(false); goToBeat(currentIdx + 1); });
       hudAutoplay.addEventListener('click', () => setAutoPlay(!isPlaying));
 
       function parseInitialHash() {
