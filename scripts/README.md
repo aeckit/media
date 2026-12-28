@@ -1,6 +1,12 @@
 # Preview & Automated Export Scripts
 
-## 1. Studio Server (Preview + One-Click In-Page GIF/MP4 Export)
+## 1. In-Browser Export on GitHub Pages (No Local Server Required)
+
+Every page that includes `../shared/export-hud.js` shows the top-left **`EXPORT | GIF | VID | ⚙`** HUD even when hosted statically on GitHub Pages (`https://aeckit.github.io/media/`):
+- Click **`⚙`** to pick a GIF size preset (**Tiny**, **Compact**, **Balanced**, **High**) or customize Width, FPS, Colors, and Speed.
+- Click **`GIF`** (or **`VID`**) in Chrome/Edge and approve the 1-click *"Share this tab"* prompt. The HUD automatically crops pixel-perfectly to `.stage` via Region Capture (`CropTarget`), replays the full loop, encodes in-browser with vendored `gifenc` (shared palette + transparent frame diffing), and downloads the `.gif`.
+
+## 2. Local Studio Server (Headless Chrome + FFmpeg)
 
 Install dependencies once (`playwright-core` + `ffmpeg-static`, reuses installed Google Chrome):
 

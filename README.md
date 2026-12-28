@@ -12,7 +12,8 @@ media/
 ├── shared/                  # Reusable design system & runtimes
 │   ├── theme.css            # Swiss grid palette, typography, safe zones, animations, HUD
 │   ├── deck.js              # Vanilla JS controller (keyboard, auto-play, hash sync, SVG CTM)
-│   ├── export-hud.js        # Drop-in top-left Export GIF / Export MP4 HUD controls
+│   ├── export-hud.js        # In-browser (GitHub Pages) + local studio GIF/Video export HUD
+│   ├── vendor/gifenc.esm.js # Vendored 9 KB pure-JS GIF encoder for static hosting
 │   ├── gallery.html         # Live visual catalog to preview, replay & copy assets
 │   └── svg-primitives.md    # Inline SVG reference patterns
 ├── templates/               # Copy-to-start decks powered by shared/

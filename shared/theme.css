@@ -775,7 +775,7 @@ h1 {
 
 .hud-export-msg {
   display: none;
-  max-width: 340px;
+  max-width: 220px;
   padding: 7px 10px;
   background-color: var(--hud-bg);
   border: 1px solid var(--hud-border);
