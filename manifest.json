@@ -1,12 +1,21 @@
 {
-  "generatedAt": "2026-12-28T19:33:48.306Z",
-  "totalAssets": 8,
+  "generatedAt": "2026-12-31T00:23:39.092Z",
+  "totalAssets": 9,
   "groups": [
     {
       "name": "shorts",
       "label": "SHORTS",
-      "count": 4,
+      "count": 5,
       "items": [
+        {
+          "path": "shorts/20261230-dac-getting-started.html",
+          "folder": "shorts",
+          "fileName": "20261230-dac-getting-started.html",
+          "title": "Getting Started with DaC — aeckit",
+          "date": "2026-12-30",
+          "aspect": "9:16",
+          "kind": "deck"
+        },
         {
           "path": "shorts/20261228-growth-workflow.html",
           "folder": "shorts",

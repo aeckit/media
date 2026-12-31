@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Getting Started with DaC — aeckit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/theme.css" />
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage stage--9x16" id="stage" aria-label="Getting Started with DaC Monorepo Slide Deck">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="deck-track" id="deck-track">
+
+        <!-- ===============================================================
+             SLIDE 1 — TITLE & OVERVIEW
+             =============================================================== -->
+        <section class="slide slide--title" data-slide="1" aria-label="Slide 1: Title">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">DAC // GETTING STARTED</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">01 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Drawings as Code</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">with Your AI</span></span>
+              </h1>
+              <p class="body-copy">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Author CAD details &amp; sheet sets</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">using the <code class="code-inline">aeckit/dac</code> monorepo today.</span></span>
+              </p>
+            </div>
+
+            <div class="diagram-frame" aria-label="Four-stage DaC authoring pipeline">
+              <svg viewBox="0 0 320 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s1-n1"><rect x="10" y="21" width="40" height="13" /></clipPath>
+                  <clipPath id="s1-n2"><rect x="10" y="89" width="40" height="13" /></clipPath>
+                  <clipPath id="s1-n3"><rect x="10" y="157" width="40" height="13" /></clipPath>
+                  <clipPath id="s1-n4"><rect x="10" y="225" width="40" height="13" /></clipPath>
+
+                  <clipPath id="s1-t1"><rect x="106" y="13" width="206" height="20" /></clipPath>
+                  <clipPath id="s1-s1"><rect x="106" y="34" width="206" height="13" /></clipPath>
+                  <clipPath id="s1-t2"><rect x="106" y="81" width="206" height="20" /></clipPath>
+                  <clipPath id="s1-s2"><rect x="106" y="102" width="206" height="13" /></clipPath>
+                  <clipPath id="s1-t3"><rect x="106" y="149" width="206" height="20" /></clipPath>
+                  <clipPath id="s1-s3"><rect x="106" y="170" width="206" height="13" /></clipPath>
+                  <clipPath id="s1-t4"><rect x="106" y="217" width="206" height="20" /></clipPath>
+                  <clipPath id="s1-s4"><rect x="106" y="238" width="206" height="13" /></clipPath>
+                </defs>
+
+                <!-- Vertical datum guide -->
+                <line class="draw-path" style="--delay: 160ms; --dur: 560ms;"
+                      x1="64" y1="10" x2="64" y2="266" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 200ms; --dur: 260ms;" x1="14" y1="32" x2="50" y2="32" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 240ms; --dur: 260ms;" x1="14" y1="100" x2="50" y2="100" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 280ms; --dur: 260ms;" x1="14" y1="168" x2="50" y2="168" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 320ms; --dur: 260ms;" x1="14" y1="236" x2="50" y2="236" stroke="#E5E7EB" stroke-width="1" />
+
+                <!-- Datum index labels -->
+                <g clip-path="url(#s1-n1)">
+                  <text class="svg-label svg-mono" style="--delay: 240ms;" x="14" y="30" fill="#6B7280" font-size="8.5" letter-spacing="0.08em">01</text>
+                </g>
+                <g clip-path="url(#s1-n2)">
+                  <text class="svg-label svg-mono" style="--delay: 440ms;" x="14" y="98" fill="#6B7280" font-size="8.5" letter-spacing="0.08em">02</text>
+                </g>
+                <g clip-path="url(#s1-n3)">
+                  <text class="svg-label svg-mono" style="--delay: 640ms;" x="14" y="166" fill="#0F766E" font-size="8.5" font-weight="600" letter-spacing="0.08em">03</text>
+                </g>
+                <g clip-path="url(#s1-n4)">
+                  <text class="svg-label svg-mono" style="--delay: 840ms;" x="14" y="234" fill="#6B7280" font-size="8.5" letter-spacing="0.08em">04</text>
+                </g>
+
+                <!-- NODE 1: CLONE & BUILD -->
+                <rect class="draw-path" style="--delay: 220ms; --dur: 340ms;"
+                      x="55" y="23" width="18" height="18" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 280ms; --dur: 260ms;"
+                      x1="73" y1="32" x2="102" y2="32" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#s1-t1)">
+                  <text class="svg-label svg-display" style="--delay: 300ms;" x="110" y="29" fill="#1A1A1A" font-size="15.5" font-weight="700" letter-spacing="-0.02em">Clone &amp; Build</text>
+                </g>
+                <g clip-path="url(#s1-s1)">
+                  <text class="svg-label svg-mono" style="--delay: 350ms;" x="110" y="44" fill="#6B7280" font-size="8.5" letter-spacing="0.06em">NODE 18+ · NPM INSTALL · BUILD</text>
+                </g>
+
+                <!-- SPINE 1 -> 2 -->
+                <line class="draw-path" style="--delay: 380ms; --dur: 300ms;" x1="64" y1="41" x2="64" y2="91" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 440ms; --dur: 180ms;" points="59,84 64,89 69,84" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- NODE 2: AUTHOR JSON -->
+                <rect class="draw-path" style="--delay: 440ms; --dur: 340ms;"
+                      x="55" y="91" width="18" height="18" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 500ms; --dur: 260ms;"
+                      x1="73" y1="100" x2="102" y2="100" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#s1-t2)">
+                  <text class="svg-label svg-display" style="--delay: 520ms;" x="110" y="97" fill="#1A1A1A" font-size="15.5" font-weight="700" letter-spacing="-0.02em">Author JSON</text>
+                </g>
+                <g clip-path="url(#s1-s2)">
+                  <text class="svg-label svg-mono" style="--delay: 570ms;" x="110" y="112" fill="#6B7280" font-size="8.5" letter-spacing="0.06em">DETAILS · SHEETS · PROJECTS</text>
+                </g>
+
+                <!-- SPINE 2 -> 3 -->
+                <line class="draw-path" style="--delay: 580ms; --dur: 300ms;" x1="64" y1="109" x2="64" y2="157" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 640ms; --dur: 180ms;" points="59,150 64,155 69,150" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- NODE 3: CHECK & RENDER (ACCENT) -->
+                <rect class="draw-path" style="--delay: 640ms; --dur: 360ms;"
+                      x="53" y="157" width="22" height="22" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+                <rect class="draw-path" style="--delay: 700ms; --dur: 240ms;"
+                      x="60" y="164" width="8" height="8" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 700ms; --dur: 260ms;"
+                      x1="75" y1="168" x2="102" y2="168" stroke="#0F766E" stroke-width="1.25" />
+                <g clip-path="url(#s1-t3)">
+                  <text class="svg-label svg-display" style="--delay: 720ms;" x="110" y="165" fill="#0F766E" font-size="15.5" font-weight="700" letter-spacing="-0.02em">Check &amp; Render</text>
+                </g>
+                <g clip-path="url(#s1-s3)">
+                  <text class="svg-label svg-mono" style="--delay: 770ms;" x="110" y="180" fill="#6B7280" font-size="8.5" letter-spacing="0.06em">LINT:DAC · RENDER:DAC · INSPECT</text>
+                </g>
+
+                <!-- SPINE 3 -> 4 -->
+                <line class="draw-path" style="--delay: 780ms; --dur: 300ms;" x1="64" y1="179" x2="64" y2="227" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 840ms; --dur: 180ms;" points="59,220 64,225 69,220" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- NODE 4: SHEET SET -->
+                <rect class="draw-path" style="--delay: 840ms; --dur: 340ms;"
+                      x="55" y="227" width="18" height="18" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 920ms; --dur: 260ms;"
+                          points="59,236 63,240 69,232" stroke="#0F766E" stroke-width="1.75" />
+                <line class="draw-path" style="--delay: 900ms; --dur: 260ms;"
+                      x1="73" y1="236" x2="102" y2="236" stroke="#1A1A1A" stroke-width="1" />
+                <g clip-path="url(#s1-t4)">
+                  <text class="svg-label svg-display" style="--delay: 920ms;" x="110" y="233" fill="#1A1A1A" font-size="15.5" font-weight="700" letter-spacing="-0.02em">Preview &amp; Export</text>
+                </g>
+                <g clip-path="url(#s1-s4)">
+                  <text class="svg-label svg-mono" style="--delay: 970ms;" x="110" y="248" fill="#6B7280" font-size="8.5" letter-spacing="0.06em">ARCH D PNG/SVG · PLAYGROUND</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDE 2 — STEP 01: CLONE & BUILD THE MONOREPO
+             =============================================================== -->
+        <section class="slide" data-slide="2" aria-label="Slide 2: Step 01 Clone and Build">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 01 // CLONE &amp; BUILD</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">02 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Compile the</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Monorepo</span></span>
+              </h1>
+              <p class="body-copy">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Requires Node 18+. Build once so</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;"><code class="code-inline">dac-cli</code> and solver packages are ready.</span></span>
+              </p>
+            </div>
+
+            <div class="diagram-frame" aria-label="Terminal setup commands compiling four workspace packages">
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s2-bar"><rect x="20" y="17" width="280" height="14" /></clipPath>
+                  <clipPath id="s2-c1"><rect x="22" y="45" width="276" height="15" /></clipPath>
+                  <clipPath id="s2-c2"><rect x="22" y="69" width="276" height="15" /></clipPath>
+                  <clipPath id="s2-c3"><rect x="22" y="93" width="276" height="15" /></clipPath>
+                  <clipPath id="s2-c4"><rect x="22" y="117" width="276" height="15" /></clipPath>
+                  <clipPath id="s2-p1"><rect x="16" y="191" width="66" height="14" /></clipPath>
+                  <clipPath id="s2-p2"><rect x="90" y="191" width="66" height="14" /></clipPath>
+                  <clipPath id="s2-p3"><rect x="164" y="191" width="66" height="14" /></clipPath>
+                  <clipPath id="s2-p4"><rect x="238" y="191" width="66" height="14" /></clipPath>
+                  <clipPath id="s2-ps"><rect x="16" y="210" width="288" height="13" /></clipPath>
+                  <clipPath id="s2-ft"><rect x="16" y="241" width="288" height="13" /></clipPath>
+                </defs>
+
+                <!-- Terminal Frame -->
+                <rect class="draw-path" style="--delay: 180ms; --dur: 500ms;"
+                      x="14" y="12" width="292" height="132" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 260ms; --dur: 340ms;"
+                      x1="14" y1="36" x2="306" y2="36" stroke="#1A1A1A" stroke-width="1" />
+
+                <g clip-path="url(#s2-bar)">
+                  <text class="svg-label svg-mono" style="--delay: 260ms;" x="24" y="28" fill="#0F766E" font-size="8.5" font-weight="600" letter-spacing="0.08em">TERMINAL // SETUP</text>
+                  <text class="svg-label svg-mono" style="--delay: 300ms;" x="296" y="28" text-anchor="end" fill="#6B7280" font-size="8" letter-spacing="0.06em">NODE &gt;= 18</text>
+                </g>
+
+                <!-- Terminal Command Lines -->
+                <g clip-path="url(#s2-c1)">
+                  <text class="svg-label svg-mono" style="--delay: 340ms;" x="24" y="56" fill="#0F766E" font-size="9" font-weight="600">$</text>
+                  <text class="svg-label svg-mono" style="--delay: 360ms;" x="36" y="56" fill="#1A1A1A" font-size="9" font-weight="500">git clone github.com/aeckit/dac</text>
+                </g>
+                <g clip-path="url(#s2-c2)">
+                  <text class="svg-label svg-mono" style="--delay: 440ms;" x="24" y="80" fill="#0F766E" font-size="9" font-weight="600">$</text>
+                  <text class="svg-label svg-mono" style="--delay: 460ms;" x="36" y="80" fill="#1A1A1A" font-size="9" font-weight="500">cd dac &amp;&amp; npm install</text>
+                </g>
+                <g clip-path="url(#s2-c3)">
+                  <text class="svg-label svg-mono" style="--delay: 540ms;" x="24" y="104" fill="#0F766E" font-size="9" font-weight="600">$</text>
+                  <text class="svg-label svg-mono" style="--delay: 560ms;" x="36" y="104" fill="#0F766E" font-size="9.5" font-weight="600">npm run build</text>
+                </g>
+                <g clip-path="url(#s2-c4)">
+                  <text class="svg-label svg-mono" style="--delay: 660ms;" x="24" y="128" fill="#6B7280" font-size="8.5">→ turbo: 6 packages built</text>
+                </g>
+
+                <!-- Conduit Bus to Built Workspace Packages -->
+                <line class="draw-path" style="--delay: 660ms; --dur: 260ms;" x1="160" y1="144" x2="160" y2="164" stroke="#0F766E" stroke-width="1.75" />
+                <line class="draw-path" style="--delay: 720ms; --dur: 340ms;" x1="49" y1="164" x2="271" y2="164" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 780ms; --dur: 220ms;" x1="49" y1="164" x2="49" y2="180" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 810ms; --dur: 220ms;" x1="123" y1="164" x2="123" y2="180" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 840ms; --dur: 220ms;" x1="197" y1="164" x2="197" y2="180" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 870ms; --dur: 220ms;" x1="271" y1="164" x2="271" y2="180" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- 4 Core Package Boxes -->
+                <rect class="draw-path" style="--delay: 820ms; --dur: 320ms;" x="16" y="180" width="66" height="48" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 860ms; --dur: 320ms;" x="90" y="180" width="66" height="48" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 900ms; --dur: 320ms;" x="164" y="180" width="66" height="48" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 940ms; --dur: 340ms;" x="238" y="180" width="66" height="48" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.75" />
+
+                <g clip-path="url(#s2-p1)">
+                  <text class="svg-label svg-mono" style="--delay: 880ms;" x="49" y="201" text-anchor="middle" fill="#1A1A1A" font-size="9" font-weight="600">schema</text>
+                </g>
+                <g clip-path="url(#s2-p2)">
+                  <text class="svg-label svg-mono" style="--delay: 920ms;" x="123" y="201" text-anchor="middle" fill="#1A1A1A" font-size="9" font-weight="600">solver</text>
+                </g>
+                <g clip-path="url(#s2-p3)">
+                  <text class="svg-label svg-mono" style="--delay: 960ms;" x="197" y="201" text-anchor="middle" fill="#1A1A1A" font-size="9" font-weight="600">svg</text>
+                </g>
+                <g clip-path="url(#s2-p4)">
+                  <text class="svg-label svg-mono" style="--delay: 1000ms;" x="271" y="201" text-anchor="middle" fill="#0F766E" font-size="9" font-weight="600">cli</text>
+                </g>
+                <g clip-path="url(#s2-ps)">
+                  <text class="svg-label svg-mono" style="--delay: 960ms;" x="49" y="219" text-anchor="middle" fill="#6B7280" font-size="7.5">ZOD</text>
+                  <text class="svg-label svg-mono" style="--delay: 1000ms;" x="123" y="219" text-anchor="middle" fill="#6B7280" font-size="7.5">MATH</text>
+                  <text class="svg-label svg-mono" style="--delay: 1040ms;" x="197" y="219" text-anchor="middle" fill="#6B7280" font-size="7.5">DRAW</text>
+                  <text class="svg-label svg-mono" style="--delay: 1080ms;" x="271" y="219" text-anchor="middle" fill="#0F766E" font-size="7.5" font-weight="600">READY</text>
+                </g>
+
+                <g clip-path="url(#s2-ft)">
+                  <text class="svg-label svg-mono" style="--delay: 1060ms;" x="160" y="251" text-anchor="middle" fill="#6B7280" font-size="8" letter-spacing="0.06em">DIST/CLI.JS POWERS LINT &amp; HEADLESS RENDER</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDE 3 — STEP 02: ORGANIZE YOUR DRAWING SET
+             =============================================================== -->
+        <section class="slide" data-slide="3" aria-label="Slide 3: Step 02 Project Structure">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 02 // PROJECT STRUCTURE</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">03 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Organize Your</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Drawing Set</span></span>
+              </h1>
+            </div>
+
+            <div class="stack-list" role="list">
+              <div class="stack-row-mask" role="listitem">
+                <div class="stack-row" style="--delay: 230ms;">
+                  <div class="stack-key">details/<span class="stack-key-sub">CAD::Detail</span></div>
+                  <div class="stack-desc">Sections, plans &amp; reusable constructs.</div>
+                </div>
+              </div>
+              <div class="stack-row-mask" role="listitem">
+                <div class="stack-row" style="--delay: 295ms;">
+                  <div class="stack-key">sheets/<span class="stack-key-sub">SheetConfig</span></div>
+                  <div class="stack-desc">ARCH D layout, title block &amp; viewports.</div>
+                </div>
+              </div>
+              <div class="stack-row-mask" role="listitem">
+                <div class="stack-row" style="--delay: 360ms;">
+                  <div class="stack-key">projects/<span class="stack-key-sub">CAD::Project</span></div>
+                  <div class="stack-desc">Ordered sheet index for full sets.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="diagram-frame" aria-label="Multi-file reference graph from details and titleblocks into sheets and project">
+              <svg viewBox="0 0 320 154" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s3-d1"><rect x="14" y="21" width="104" height="15" /></clipPath>
+                  <clipPath id="s3-d2"><rect x="14" y="69" width="104" height="15" /></clipPath>
+                  <clipPath id="s3-d3"><rect x="14" y="117" width="104" height="15" /></clipPath>
+                  <clipPath id="s3-sh"><rect x="150" y="62" width="76" height="14" /></clipPath>
+                  <clipPath id="s3-sh2"><rect x="150" y="77" width="76" height="13" /></clipPath>
+                  <clipPath id="s3-pr"><rect x="242" y="62" width="66" height="14" /></clipPath>
+                  <clipPath id="s3-pr2"><rect x="242" y="77" width="66" height="13" /></clipPath>
+                </defs>
+
+                <!-- Left Source Files -->
+                <rect class="draw-path" style="--delay: 340ms; --dur: 340ms;" x="10" y="14" width="108" height="28" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 400ms; --dur: 340ms;" x="10" y="62" width="108" height="28" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 460ms; --dur: 340ms;" x="10" y="110" width="108" height="28" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+
+                <g clip-path="url(#s3-d1)">
+                  <text class="svg-label svg-mono" style="--delay: 400ms;" x="18" y="32" fill="#1A1A1A" font-size="8.5" font-weight="600">curb-detail.json</text>
+                </g>
+                <g clip-path="url(#s3-d2)">
+                  <text class="svg-label svg-mono" style="--delay: 460ms;" x="18" y="80" fill="#1A1A1A" font-size="8.5" font-weight="600">wall-base.json</text>
+                </g>
+                <g clip-path="url(#s3-d3)">
+                  <text class="svg-label svg-mono" style="--delay: 520ms;" x="18" y="128" fill="#6B7280" font-size="8.5" font-weight="600">titleblock.json</text>
+                </g>
+
+                <!-- Orthogonal Merge Conduits -> Sheet -->
+                <polyline class="draw-path" style="--delay: 500ms; --dur: 360ms;" points="118,28 134,28 134,76 148,76" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 540ms; --dur: 240ms;" x1="118" y1="76" x2="148" y2="76" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 580ms; --dur: 360ms;" points="118,124 134,124 134,76" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 640ms; --dur: 200ms;" x="131" y="73" width="6" height="6" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- Middle: Sheet Node -->
+                <rect class="draw-path" style="--delay: 660ms; --dur: 380ms;" x="148" y="52" width="76" height="48" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.75" />
+                <g clip-path="url(#s3-sh)">
+                  <text class="svg-label svg-mono" style="--delay: 720ms;" x="186" y="72" text-anchor="middle" fill="#0F766E" font-size="9.5" font-weight="600">S-101.json</text>
+                </g>
+                <g clip-path="url(#s3-sh2)">
+                  <text class="svg-label svg-mono" style="--delay: 770ms;" x="186" y="86" text-anchor="middle" fill="#6B7280" font-size="7.5">VIEWPORTS</text>
+                </g>
+
+                <!-- Sheet -> Project Conduit -->
+                <line class="draw-path" style="--delay: 780ms; --dur: 260ms;" x1="224" y1="76" x2="242" y2="76" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 840ms; --dur: 160ms;" points="237,72 241,76 237,80" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- Right: Project Node -->
+                <rect class="draw-path" style="--delay: 840ms; --dur: 360ms;" x="242" y="52" width="68" height="48" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <g clip-path="url(#s3-pr)">
+                  <text class="svg-label svg-mono" style="--delay: 900ms;" x="276" y="72" text-anchor="middle" fill="#1A1A1A" font-size="9" font-weight="600">main.json</text>
+                </g>
+                <g clip-path="url(#s3-pr2)">
+                  <text class="svg-label svg-mono" style="--delay: 950ms;" x="276" y="86" text-anchor="middle" fill="#6B7280" font-size="7.5">PROJECT</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDE 4 — STEP 03: POINT YOUR AI AT THE SCHEMA
+             =============================================================== -->
+        <section class="slide" data-slide="4" aria-label="Slide 4: Step 03 AI Authoring">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 03 // AI AUTHORING</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">04 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Point Your AI</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">at the Schema</span></span>
+              </h1>
+              <p class="body-copy">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Feed <code class="code-inline">packages/schema</code> &amp; demos so</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">your agent writes valid CAD primitives.</span></span>
+              </p>
+            </div>
+
+            <div class="diagram-frame" aria-label="Schema and demos guiding AI to generate JSON and curb detail geometry">
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s4-in1"><rect x="16" y="18" width="132" height="14" /></clipPath>
+                  <clipPath id="s4-in2"><rect x="172" y="18" width="132" height="14" /></clipPath>
+                  <clipPath id="s4-ai"><rect x="92" y="69" width="136" height="15" /></clipPath>
+                  <clipPath id="s4-jh"><rect x="18" y="122" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-j1"><rect x="18" y="143" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-j2"><rect x="18" y="160" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-j3"><rect x="18" y="177" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-j4"><rect x="18" y="194" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-j5"><rect x="18" y="211" width="128" height="13" /></clipPath>
+                  <clipPath id="s4-gh"><rect x="178" y="122" width="124" height="13" /></clipPath>
+                  <clipPath id="s4-g1"><rect x="178" y="232" width="124" height="13" /></clipPath>
+                </defs>
+
+                <!-- Top Context Inputs -->
+                <rect class="draw-path" style="--delay: 180ms; --dur: 340ms;" x="14" y="12" width="136" height="26" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 230ms; --dur: 340ms;" x="170" y="12" width="136" height="26" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <g clip-path="url(#s4-in1)">
+                  <text class="svg-label svg-mono" style="--delay: 240ms;" x="82" y="28" text-anchor="middle" fill="#1A1A1A" font-size="8.5" font-weight="600">schema/src/*.ts</text>
+                </g>
+                <g clip-path="url(#s4-in2)">
+                  <text class="svg-label svg-mono" style="--delay: 290ms;" x="238" y="28" text-anchor="middle" fill="#1A1A1A" font-size="8.5" font-weight="600">demo/*.json</text>
+                </g>
+
+                <!-- Conduits -> AI Agent -->
+                <polyline class="draw-path" style="--delay: 320ms; --dur: 280ms;" points="82,38 82,50 160,50 160,60" stroke="#0F766E" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 340ms; --dur: 280ms;" points="238,38 238,50 160,50" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- AI Agent Node -->
+                <rect class="draw-path" style="--delay: 400ms; --dur: 360ms;" x="86" y="60" width="148" height="30" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.75" />
+                <g clip-path="url(#s4-ai)">
+                  <text class="svg-label svg-mono" style="--delay: 460ms;" x="160" y="79" text-anchor="middle" fill="#0F766E" font-size="9.5" font-weight="600" letter-spacing="0.08em">YOUR AI AGENT</text>
+                </g>
+
+                <!-- Agent -> JSON Output -->
+                <polyline class="draw-path" style="--delay: 500ms; --dur: 280ms;" points="160,90 160,104 80,104 80,116" stroke="#1A1A1A" stroke-width="1.25" />
+
+                <!-- Left Panel: JSON Snippet -->
+                <rect class="draw-path" style="--delay: 540ms; --dur: 420ms;" x="14" y="116" width="134" height="134" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 600ms; --dur: 260ms;" x1="14" y1="138" x2="148" y2="138" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#s4-jh)">
+                  <text class="svg-label svg-mono" style="--delay: 600ms;" x="22" y="131" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.08em">CURB.JSON</text>
+                </g>
+                <g clip-path="url(#s4-j1)">
+                  <text class="svg-label svg-mono" style="--delay: 660ms;" x="22" y="153" fill="#1A1A1A" font-size="8">"type": "Detail"</text>
+                </g>
+                <g clip-path="url(#s4-j2)">
+                  <text class="svg-label svg-mono" style="--delay: 710ms;" x="22" y="170" fill="#6B7280" font-size="8">"Polyline":</text>
+                </g>
+                <g clip-path="url(#s4-j3)">
+                  <text class="svg-label svg-mono" style="--delay: 760ms;" x="26" y="187" fill="#0F766E" font-size="8">hatch: "Earth"</text>
+                </g>
+                <g clip-path="url(#s4-j4)">
+                  <text class="svg-label svg-mono" style="--delay: 810ms;" x="22" y="204" fill="#6B7280" font-size="8">"Rectangle":</text>
+                </g>
+                <g clip-path="url(#s4-j5)">
+                  <text class="svg-label svg-mono" style="--delay: 860ms;" x="26" y="221" fill="#1A1A1A" font-size="8">slab + curb</text>
+                </g>
+
+                <!-- Arrow JSON -> Solved Geometry -->
+                <line class="draw-path" style="--delay: 720ms; --dur: 240ms;" x1="148" y1="184" x2="170" y2="184" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 780ms; --dur: 160ms;" points="165,180 169,184 165,188" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- Right Panel: Slab-on-Grade Curb Detail Wireframe -->
+                <rect class="draw-path" style="--delay: 640ms; --dur: 420ms;" x="172" y="116" width="134" height="134" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 700ms; --dur: 260ms;" x1="172" y1="138" x2="306" y2="138" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#s4-gh)">
+                  <text class="svg-label svg-mono" style="--delay: 720ms;" x="180" y="131" fill="#1A1A1A" font-size="8" font-weight="600" letter-spacing="0.08em">SOLVED CAD</text>
+                </g>
+
+                <!-- Grade line & Earth subgrade ticks -->
+                <line class="draw-path" style="--delay: 780ms; --dur: 260ms;" x1="180" y1="186" x2="210" y2="182" stroke="#6B7280" stroke-width="1" />
+                <line class="draw-path" style="--delay: 820ms; --dur: 200ms;" x1="186" y1="196" x2="196" y2="206" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 850ms; --dur: 200ms;" x1="192" y1="192" x2="202" y2="202" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 880ms; --dur: 200ms;" x1="256" y1="208" x2="266" y2="218" stroke="#D1D5DB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 910ms; --dur: 200ms;" x1="274" y1="208" x2="284" y2="218" stroke="#D1D5DB" stroke-width="1" />
+
+                <!-- Footing Stem + Slab + Curb Geometry -->
+                <rect class="draw-path" style="--delay: 820ms; --dur: 340ms;" x="210" y="182" width="34" height="40" fill="#F2F2EE" stroke="#1A1A1A" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 880ms; --dur: 320ms;" x="226" y="176" width="68" height="18" fill="#F2F2EE" stroke="#1A1A1A" stroke-width="1.5" />
+                <polygon class="draw-path" style="--delay: 940ms; --dur: 320ms;" points="210,182 210,152 222,152 226,156 226,182" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.75" />
+
+                <!-- Dimension line on curb -->
+                <line class="draw-path" style="--delay: 1000ms; --dur: 240ms;" x1="200" y1="152" x2="200" y2="182" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 1030ms; --dur: 160ms;" x1="196" y1="152" x2="204" y2="152" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 1050ms; --dur: 160ms;" x1="196" y1="182" x2="204" y2="182" stroke="#0F766E" stroke-width="1" />
+
+                <g clip-path="url(#s4-g1)">
+                  <text class="svg-label svg-mono" style="--delay: 1020ms;" x="239" y="242" text-anchor="middle" fill="#0F766E" font-size="8" font-weight="600">SCALE 1:4 · VECTOR</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDE 5 — STEP 04: CHECK, RENDER & INSPECT
+             =============================================================== -->
+        <section class="slide" data-slide="5" aria-label="Slide 5: Step 04 Verify Loop">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 04 // VERIFY LOOP</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">05 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Check, Render,</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">Inspect PNG</span></span>
+              </h1>
+              <p class="body-copy">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Run <code class="code-inline">lint:dac</code> &amp; <code class="code-inline">render:dac</code> so</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">the AI visually checks its own output.</span></span>
+              </p>
+            </div>
+
+            <div class="diagram-frame" aria-label="Closed AI verification loop running lint:dac, render:dac, and PNG inspection">
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s5-l1"><rect x="20" y="18" width="268" height="14" /></clipPath>
+                  <clipPath id="s5-l2"><rect x="20" y="34" width="268" height="14" /></clipPath>
+                  <clipPath id="s5-r1"><rect x="20" y="82" width="268" height="14" /></clipPath>
+                  <clipPath id="s5-r2"><rect x="20" y="98" width="268" height="14" /></clipPath>
+                  <clipPath id="s5-m1"><rect x="22" y="158" width="114" height="13" /></clipPath>
+                  <clipPath id="s5-m2"><rect x="22" y="177" width="114" height="14" /></clipPath>
+                  <clipPath id="s5-m3"><rect x="22" y="196" width="114" height="13" /></clipPath>
+                  <clipPath id="s5-p1"><rect x="156" y="156" width="132" height="13" /></clipPath>
+                  <clipPath id="s5-lp"><rect x="14" y="239" width="292" height="16" /></clipPath>
+                </defs>
+
+                <!-- Step A: Lint Command -->
+                <rect class="draw-path" style="--delay: 180ms; --dur: 400ms;" x="14" y="12" width="280" height="44" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <g clip-path="url(#s5-l1)">
+                  <text class="svg-label svg-mono" style="--delay: 240ms;" x="24" y="29" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.08em">01 // VALIDATE &amp; FIX IDS</text>
+                </g>
+                <g clip-path="url(#s5-l2)">
+                  <text class="svg-label svg-mono" style="--delay: 300ms;" x="24" y="45" fill="#1A1A1A" font-size="8.5" font-weight="500">$ npm run lint:dac -- curb.json --fix-all</text>
+                </g>
+
+                <!-- Arrow A -> B -->
+                <line class="draw-path" style="--delay: 360ms; --dur: 220ms;" x1="154" y1="56" x2="154" y2="76" stroke="#0F766E" stroke-width="1.75" />
+                <polyline class="draw-path" style="--delay: 420ms; --dur: 160ms;" points="149,70 154,75 159,70" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- Step B: Render Command -->
+                <rect class="draw-path" style="--delay: 420ms; --dur: 400ms;" x="14" y="76" width="280" height="44" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.75" />
+                <g clip-path="url(#s5-r1)">
+                  <text class="svg-label svg-mono" style="--delay: 480ms;" x="24" y="93" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.08em">02 // HEADLESS PNG + JSON METADATA</text>
+                </g>
+                <g clip-path="url(#s5-r2)">
+                  <text class="svg-label svg-mono" style="--delay: 540ms;" x="24" y="109" fill="#1A1A1A" font-size="8.5" font-weight="500">$ npm run render:dac -- curb.json --json</text>
+                </g>
+
+                <!-- Split Arrow B -> Output Cards -->
+                <line class="draw-path" style="--delay: 600ms; --dur: 220ms;" x1="154" y1="120" x2="154" y2="134" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 640ms; --dur: 260ms;" x1="78" y1="134" x2="224" y2="134" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 680ms; --dur: 180ms;" x1="78" y1="134" x2="78" y2="146" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 700ms; --dur: 180ms;" x1="224" y1="134" x2="224" y2="146" stroke="#0F766E" stroke-width="1.5" />
+
+                <!-- Output 1: Solver Diagnostics -->
+                <rect class="draw-path" style="--delay: 720ms; --dur: 340ms;" x="14" y="146" width="128" height="72" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <g clip-path="url(#s5-m1)">
+                  <text class="svg-label svg-mono" style="--delay: 780ms;" x="24" y="168" fill="#6B7280" font-size="8" letter-spacing="0.06em">SOLVER STATUS</text>
+                </g>
+                <g clip-path="url(#s5-m2)">
+                  <text class="svg-label svg-mono" style="--delay: 830ms;" x="24" y="187" fill="#0F766E" font-size="10" font-weight="600">WARNINGS: 0</text>
+                </g>
+                <g clip-path="url(#s5-m3)">
+                  <text class="svg-label svg-mono" style="--delay: 880ms;" x="24" y="206" fill="#1A1A1A" font-size="8">1600×1200 PNG</text>
+                </g>
+
+                <!-- Output 2: Visual PNG Inspection Box -->
+                <rect class="draw-path" style="--delay: 760ms; --dur: 360ms;" x="154" y="146" width="140" height="72" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.5" />
+                <!-- Registration brackets inside PNG preview -->
+                <polyline class="draw-path" style="--delay: 840ms; --dur: 200ms;" points="162,180 162,172 170,172" stroke="#0F766E" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 860ms; --dur: 200ms;" points="278,172 286,172 286,180" stroke="#0F766E" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 880ms; --dur: 200ms;" points="162,202 162,210 170,210" stroke="#0F766E" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 900ms; --dur: 200ms;" points="278,210 286,210 286,202" stroke="#0F766E" stroke-width="1.5" />
+                <!-- Mini checked drawing inside frame -->
+                <rect class="draw-path" style="--delay: 900ms; --dur: 260ms;" x="176" y="178" width="54" height="24" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 940ms; --dur: 200ms;" x1="176" y1="190" x2="230" y2="190" stroke="#D1D5DB" stroke-width="1" />
+                <polyline class="draw-path" style="--delay: 980ms; --dur: 260ms;" points="250,192 256,198 269,183" stroke="#0F766E" stroke-width="2" />
+
+                <g clip-path="url(#s5-p1)">
+                  <text class="svg-label svg-mono" style="--delay: 820ms;" x="162" y="166" fill="#0F766E" font-size="8" font-weight="600" letter-spacing="0.06em">AI VISUAL INSPECT</text>
+                </g>
+
+                <!-- Feedback Loop Rail along Right Edge -->
+                <polyline class="draw-path" style="--delay: 960ms; --dur: 460ms;"
+                          points="224,218 224,234 308,234 308,34 294,34" stroke="#0F766E" stroke-width="1.5" />
+                <polyline class="draw-path" style="--delay: 1120ms; --dur: 160ms;"
+                          points="300,30 295,34 300,38" stroke="#0F766E" stroke-width="1.5" />
+
+                <g clip-path="url(#s5-lp)">
+                  <text class="svg-label svg-mono" style="--delay: 1020ms;" x="160" y="250" text-anchor="middle" fill="#6B7280" font-size="8" letter-spacing="0.06em">ITERATE UNTIL ZERO OVERLAPS OR WARNINGS</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDE 6 — STEP 05: COMPOSE SHEETS & PREVIEW LIVE
+             =============================================================== -->
+        <section class="slide" data-slide="6" aria-label="Slide 6: Step 05 Compose Sheets and Preview">
+          <div class="safe-zone">
+            <header class="slide-meta">
+              <div class="meta-row">
+                <span class="reveal-mask"><span class="reveal-line eyebrow" style="--delay: 40ms;">STEP 05 // SHEET SETS</span></span>
+                <span class="reveal-mask"><span class="reveal-line slide-num" style="--delay: 80ms;">06 / 06</span></span>
+              </div>
+              <div class="rule"></div>
+            </header>
+
+            <div class="copy-block">
+              <h1>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 110ms;">Compose Sheets</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 175ms;">&amp; Preview Live</span></span>
+              </h1>
+              <p class="body-copy">
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 245ms;">Render full sets with <code class="code-inline">--workspace</code>,</span></span>
+                <span class="reveal-mask"><span class="reveal-line" style="--delay: 305ms;">or view live via <code class="code-inline">npm run dev</code> &amp; VS Code.</span></span>
+              </p>
+            </div>
+
+            <div class="diagram-frame" aria-label="ARCH D sheet preview with two viewports, title block, and three output modes">
+              <svg viewBox="0 0 320 264" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <clipPath id="s6-v1"><rect x="24" y="128" width="114" height="14" /></clipPath>
+                  <clipPath id="s6-v2"><rect x="144" y="128" width="112" height="14" /></clipPath>
+                  <clipPath id="s6-tb0"><rect x="264" y="24" width="34" height="76" /></clipPath>
+                  <clipPath id="s6-tb1"><rect x="264" y="114" width="38" height="12" /></clipPath>
+                  <clipPath id="s6-tb2"><rect x="264" y="132" width="38" height="14" /></clipPath>
+                  <clipPath id="s6-cmd"><rect x="18" y="176" width="284" height="14" /></clipPath>
+                  <clipPath id="s6-o1"><rect x="18" y="217" width="88" height="14" /></clipPath>
+                  <clipPath id="s6-o2"><rect x="116" y="217" width="88" height="14" /></clipPath>
+                  <clipPath id="s6-o3"><rect x="214" y="217" width="88" height="14" /></clipPath>
+                  <clipPath id="s6-os"><rect x="18" y="233" width="284" height="13" /></clipPath>
+                </defs>
+
+                <!-- ARCH D Sheet Border -->
+                <rect class="draw-path" style="--delay: 180ms; --dur: 500ms;"
+                      x="14" y="12" width="292" height="144" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.5" />
+                <rect class="draw-path" style="--delay: 240ms; --dur: 420ms;"
+                      x="20" y="18" width="280" height="132" stroke="#E5E7EB" stroke-width="1" />
+
+                <!-- Right Vertical Title Block Strip -->
+                <line class="draw-path" style="--delay: 300ms; --dur: 320ms;" x1="262" y1="18" x2="262" y2="150" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 360ms; --dur: 200ms;" x1="262" y1="106" x2="300" y2="106" stroke="#1A1A1A" stroke-width="1" />
+                <line class="draw-path" style="--delay: 400ms; --dur: 200ms;" x1="262" y1="128" x2="300" y2="128" stroke="#1A1A1A" stroke-width="1" />
+
+                <!-- Viewport 1: Wall Base -->
+                <rect class="draw-path" style="--delay: 340ms; --dur: 380ms;" x="28" y="26" width="108" height="94" stroke="#1A1A1A" stroke-width="1.25" />
+                <!-- Mini Wall Base Section -->
+                <rect class="draw-path" style="--delay: 460ms; --dur: 240ms;" x="42" y="96" width="80" height="14" fill="#F2F2EE" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 520ms; --dur: 220ms;" x="56" y="84" width="32" height="12" stroke="#0F766E" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 560ms; --dur: 180ms;" x1="56" y1="84" x2="88" y2="96" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 580ms; --dur: 180ms;" x1="56" y1="96" x2="88" y2="84" stroke="#0F766E" stroke-width="1" />
+                <line class="draw-path" style="--delay: 600ms; --dur: 220ms;" x1="56" y1="38" x2="56" y2="84" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 620ms; --dur: 220ms;" x1="72" y1="38" x2="72" y2="84" stroke="#1A1A1A" stroke-width="1.25" />
+                <line class="draw-path" style="--delay: 660ms; --dur: 200ms;" x1="28" y1="126" x2="136" y2="126" stroke="#0F766E" stroke-width="1.25" />
+
+                <!-- Viewport 2: Curb Detail -->
+                <rect class="draw-path" style="--delay: 420ms; --dur: 380ms;" x="146" y="26" width="108" height="94" stroke="#1A1A1A" stroke-width="1.25" />
+                <!-- Mini Curb Section -->
+                <rect class="draw-path" style="--delay: 540ms; --dur: 240ms;" x="166" y="80" width="24" height="30" fill="#F2F2EE" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 600ms; --dur: 240ms;" x="180" y="74" width="60" height="14" fill="#F2F2EE" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 660ms; --dur: 240ms;" x="166" y="54" width="14" height="26" stroke="#0F766E" stroke-width="1.5" />
+                <line class="draw-path" style="--delay: 700ms; --dur: 200ms;" x1="146" y1="126" x2="254" y2="126" stroke="#0F766E" stroke-width="1.25" />
+
+                <!-- Sheet Labels -->
+                <g clip-path="url(#s6-v1)">
+                  <text class="svg-label svg-mono" style="--delay: 680ms;" x="28" y="138" fill="#1A1A1A" font-size="7.5" font-weight="600">1 // WALL BASE</text>
+                </g>
+                <g clip-path="url(#s6-v2)">
+                  <text class="svg-label svg-mono" style="--delay: 720ms;" x="146" y="138" fill="#1A1A1A" font-size="7.5" font-weight="600">2 // CURB DETAIL</text>
+                </g>
+                <g clip-path="url(#s6-tb0)">
+                  <text class="svg-label svg-mono" style="--delay: 520ms;" x="281" y="42" text-anchor="middle" fill="#1A1A1A" font-size="6.8" font-weight="600" letter-spacing="0.06em">DAC</text>
+                  <text class="svg-label svg-mono" style="--delay: 550ms;" x="281" y="54" text-anchor="middle" fill="#6B7280" font-size="6.2" letter-spacing="0.04em">SET</text>
+                </g>
+                <line class="draw-path" style="--delay: 380ms; --dur: 180ms;" x1="262" y1="64" x2="300" y2="64" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 390ms; --dur: 180ms;" x1="268" y1="76" x2="294" y2="76" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 400ms; --dur: 180ms;" x1="268" y1="86" x2="290" y2="86" stroke="#E5E7EB" stroke-width="1" />
+                <line class="draw-path" style="--delay: 410ms; --dur: 180ms;" x1="268" y1="96" x2="286" y2="96" stroke="#E5E7EB" stroke-width="1" />
+                <g clip-path="url(#s6-tb1)">
+                  <text class="svg-label svg-mono" style="--delay: 560ms;" x="281" y="122" text-anchor="middle" fill="#6B7280" font-size="7">ARCH D</text>
+                </g>
+                <g clip-path="url(#s6-tb2)">
+                  <text class="svg-label svg-mono" style="--delay: 620ms;" x="281" y="143" text-anchor="middle" fill="#0F766E" font-size="9.5" font-weight="600">S-101</text>
+                </g>
+
+                <!-- Sheet Render CLI Strip -->
+                <rect class="draw-path" style="--delay: 740ms; --dur: 380ms;" x="14" y="168" width="292" height="28" fill="#F2F2EE" stroke="#0F766E" stroke-width="1.5" />
+                <g clip-path="url(#s6-cmd)">
+                  <text class="svg-label svg-mono" style="--delay: 800ms;" x="160" y="186" text-anchor="middle" fill="#1A1A1A" font-size="8.2" font-weight="600">$ npm run render:dac -- S-101.json --workspace .</text>
+                </g>
+
+                <!-- Three Delivery Channels -->
+                <rect class="draw-path" style="--delay: 860ms; --dur: 320ms;" x="14" y="208" width="92" height="44" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 910ms; --dur: 320ms;" x="114" y="208" width="92" height="44" fill="#F8F8F6" stroke="#1A1A1A" stroke-width="1.25" />
+                <rect class="draw-path" style="--delay: 960ms; --dur: 320ms;" x="214" y="208" width="92" height="44" fill="#F8F8F6" stroke="#0F766E" stroke-width="1.5" />
+
+                <g clip-path="url(#s6-o1)">
+                  <text class="svg-label svg-mono" style="--delay: 920ms;" x="60" y="227" text-anchor="middle" fill="#1A1A1A" font-size="8.5" font-weight="600">PNG / SVG</text>
+                </g>
+                <g clip-path="url(#s6-o2)">
+                  <text class="svg-label svg-mono" style="--delay: 970ms;" x="160" y="227" text-anchor="middle" fill="#1A1A1A" font-size="8.5" font-weight="600">PLAYGROUND</text>
+                </g>
+                <g clip-path="url(#s6-o3)">
+                  <text class="svg-label svg-mono" style="--delay: 1020ms;" x="260" y="227" text-anchor="middle" fill="#0F766E" font-size="8.5" font-weight="600">VS CODE</text>
+                </g>
+                <g clip-path="url(#s6-os)">
+                  <text class="svg-label svg-mono" style="--delay: 980ms;" x="60" y="242" text-anchor="middle" fill="#6B7280" font-size="7.2">CLI EXPORT</text>
+                  <text class="svg-label svg-mono" style="--delay: 1030ms;" x="160" y="242" text-anchor="middle" fill="#6B7280" font-size="7.2">NPM RUN DEV</text>
+                  <text class="svg-label svg-mono" style="--delay: 1080ms;" x="260" y="242" text-anchor="middle" fill="#0F766E" font-size="7.2" font-weight="600">DAC PREVIEW</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Outside-Canvas Auto-Play Indicator -->
+    <button type="button" class="hud-autoplay" id="hud-autoplay" aria-pressed="false" title="Toggle Auto-Play (A)">
+      <div class="hud-autoplay-inner">
+        <span class="hud-indicator-dot" aria-hidden="true"></span>
+        <span id="hud-autoplay-label">Auto-Play: Paused</span>
+      </div>
+      <div class="hud-autoplay-bar" aria-hidden="true">
+        <div class="hud-autoplay-fill" id="hud-autoplay-fill"></div>
+      </div>
+    </button>
+
+    <!-- Outside-Canvas Subtle Corner Controls -->
+    <div class="hud-controls" id="hud-controls">
+      <div class="hud-nav-row">
+        <button type="button" class="hud-btn" id="btn-prev" aria-label="Previous slide">↑</button>
+        <span class="hud-counter" id="hud-counter">01 / 06</span>
+        <button type="button" class="hud-btn" id="btn-next" aria-label="Next slide">↓</button>
+      </div>
+      <div class="hud-hints">
+        <span><strong>SPACE</strong> NEXT</span>
+        <span><strong>A</strong> AUTO</span>
+        <span><strong>G</strong> GUIDE</span>
+        <span><strong>H</strong> HIDE</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/deck.js"></script>
+  <script>
+    window.AeckitDeck.init({ autoplayMs: 3500, axis: 'vertical' });
+  </script>
+  <script src="../shared/export-hud.js"></script>
+</body>
+</html>
